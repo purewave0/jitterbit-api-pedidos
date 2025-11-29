@@ -1,0 +1,32 @@
+{
+  "name": "jitterbit-api-pedidos",
+  "version": "1.0.0",
+  "description": "Resolução do desafio da Jitterbit",
+  "keywords": [
+    "api",
+    "backend"
+  ],
+  "homepage": "https://github.com/purewave0/jitterbit-api-pedidos#readme",
+  "bugs": {
+    "url": "https://github.com/purewave0/jitterbit-api-pedidos/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/purewave0/jitterbit-api-pedidos.git"
+  },
+  "license": "ISC",
+  "author": "pw0",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "pg": "^8.16.3"
+  },
+  "devDependencies": {
+    "supertest": "^7.1.4"
+  }
+}
