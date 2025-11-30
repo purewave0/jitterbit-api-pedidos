@@ -1,4 +1,4 @@
-import env from './config/carregar-env.js'; // env tem que ser carregado antes de tudo
+import './config/carregar-env.js'; // env tem que ser carregado antes de tudo
 import express from 'express';
 
 import db from './db/pedidos.js';

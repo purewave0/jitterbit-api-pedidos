@@ -1,4 +1,4 @@
-import carregarEnv from '../src/config/carregar-env.js';
+import '../src/config/carregar-env.js';
 
 import pool from '../src/config/db.js';
 import db from '../src/db/pedidos.js';
