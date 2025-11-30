@@ -164,4 +164,25 @@ router.get('/list', async (req, res) => {
     return res.json(pedidos);
 });
 
+router.delete('/:idPedido', async (req, res) => {
+    const idPedido = req.params.idPedido;
+    if (!validarIdPedido(idPedido)) {
+        // se não é válido, zero chances do pedido existir
+        return res.status(404).json({ erro: 'pedido_inexistente' });
+    }
+
+    const existe = await db.pedidoExiste(idPedido);
+    if (!existe) {
+        return res.status(404).json({ erro: 'pedido_inexistente' });
+    }
+
+    try {
+        await db.deletarPedidoPorId(idPedido);
+    } catch (erro) {
+        return res.status(500).json({ erro: 'erro_servidor' });
+    }
+
+    return res.sendStatus(204);
+});
+
 export default router;
