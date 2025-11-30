@@ -1,10 +1,10 @@
-import carregarEnv from '../src/config/carregar-env.js';
+import carregarEnv from '../../src/config/carregar-env.js';
 
 import test, { describe } from 'node:test';
 import assert from 'node:assert/strict';
 
-import pool from '../src/config/db.js';
-import db from '../src/db/pedidos.js';
+import pool from '../../src/config/db.js';
+import db from '../../src/db/pedidos.js';
 
 // antes da suíte inteira
 test.before(async () => {
