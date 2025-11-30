@@ -109,7 +109,7 @@ async function criarPedido(idPedido, valorTotal, dataCriacao, itens) {
  *
  * @param {string} idPedido - ID textual do pedido a procurar.
  * @returns {Promise<Pedido|null>} O Pedido desejado, ou null se não existir.
- * @throws Lança erro caso a consulta falhe.
+ * @throws Lança erro caso a busca falhe.
  */
 async function obterPedidoPorId(idPedido) {
     const resultadoPedido = await pool.query(
