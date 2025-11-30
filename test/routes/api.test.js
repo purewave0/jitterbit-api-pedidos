@@ -130,4 +130,47 @@ describe('testes da API', () => {
             }
         }
     });
+
+    test('se DELETE em /order/ID_PEDIDO deleta o pedido e seus itens', async () => {
+        await pool.query(
+            `INSERT INTO "Order" (orderId, value, creationDate)
+        VALUES ($1, $2, $3)`,
+            [
+                pedidoExemploAPI.numeroPedido,
+                pedidoExemploAPI.valorTotal,
+                pedidoExemploAPI.dataCriacao,
+            ],
+        );
+
+        for (const item of pedidoExemploAPI.items) {
+            await pool.query(
+                `INSERT INTO "Items" (orderId, productId, quantity, price)
+                VALUES ($1, $2, $3, $4)`,
+                [
+                    pedidoExemploAPI.numeroPedido,
+                    item.idItem,
+                    item.quantidadeItem,
+                    item.valorItem,
+                ],
+            );
+        }
+
+        await request(app)
+            .delete(`/order/${pedidoExemploAPI.numeroPedido}`)
+            .expect(204);
+
+        // agora, ver se foram mesmo deletados
+
+        const resultadoPedido = await pool.query(
+            `SELECT orderId FROM "Order" WHERE orderId = $1`,
+            [pedidoExemploAPI.numeroPedido],
+        );
+        assert.equal(resultadoPedido.rowCount, 0);
+
+        const resultadoItens = await pool.query(
+            `SELECT orderId FROM "Items" WHERE orderId = $1`,
+            [pedidoExemploAPI.numeroPedido],
+        );
+        assert.equal(resultadoItens.rowCount, 0);
+    });
 });
