@@ -169,9 +169,49 @@ async function deletarPedidoPorId(idPedido) {
     }
 }
 
+// TODO: versão paginada
+/**
+ * Retornar todos os pedidos, do mais recente ao mais antigo.
+ *
+ * @returns {Promise<array[Pedido]>} Todos os pedidos.
+ * @throws Lança erro caso a busca falhe.
+ */
+async function obterPedidos() {
+    const resultadoPedidos = await pool.query(
+        `SELECT orderId, value, creationDate FROM "Order" ORDER BY creationDate DESC`,
+    );
+    const pedidos = resultadoPedidos.rows;
+
+    const todosPedidos = [];
+    for (const pedido of pedidos) {
+        const resultadoItens = await pool.query(
+            `SELECT productId, quantity, price FROM "Items" WHERE orderId = $1`,
+            [pedido.orderid],
+        );
+        const itens = resultadoItens.rows;
+
+        // TODO: extrair mapeamento para uma função
+        todosPedidos.push({
+            orderId: pedido.orderid,
+            value: pedido.value,
+            creationDate: pedido.creationdate.toISOString(),
+            items: itens.map((item) => {
+                return {
+                    productId: item.productid,
+                    quantity: item.quantity,
+                    price: item.price,
+                };
+            }),
+        });
+    }
+
+    return todosPedidos;
+}
+
 export default {
     inicializarTabelas,
     criarPedido,
     obterPedidoPorId,
     deletarPedidoPorId,
+    obterPedidos,
 };
