@@ -1,6 +1,6 @@
 import carregarEnv from '../../src/config/carregar-env.js';
 
-import test, { describe } from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import pool from '../../src/config/db.js';
