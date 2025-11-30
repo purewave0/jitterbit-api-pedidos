@@ -111,7 +111,6 @@ async function criarPedido(idPedido, valorTotal, dataCriacao, itens) {
  * @returns {Promise<Pedido|null>} O Pedido desejado, ou null se não existir.
  * @throws Lança erro caso a consulta falhe.
  */
-
 async function obterPedidoPorId(idPedido) {
     const resultadoPedido = await pool.query(
         `SELECT orderId, value, creationDate FROM "Order" WHERE orderId = $1`,
@@ -144,8 +143,35 @@ async function obterPedidoPorId(idPedido) {
     };
 }
 
+/**
+ * Deleta o pedido desejado, juntamente com todos seus itens.
+ *
+ * @param {string} idPedido - ID textual do pedido a ser deletado.
+ * @returns {Promise<void>}
+ * @throws Lança erro e dá ROLLBACK caso a transação falhe.
+ */
+async function deletarPedidoPorId(idPedido) {
+    const client = await pool.connect();
+    try {
+        await client.query('BEGIN');
+
+        await client.query(`DELETE FROM "Order" WHERE orderId = $1`, [
+            idPedido,
+        ]);
+        // o ON DELETE CASCADE fará com que todos seus itens sejam deletados também
+
+        await client.query('COMMIT');
+    } catch (erro) {
+        await client.query('ROLLBACK');
+        throw erro;
+    } finally {
+        client.release();
+    }
+}
+
 export default {
     inicializarTabelas,
     criarPedido,
     obterPedidoPorId,
+    deletarPedidoPorId,
 };
