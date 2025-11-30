@@ -48,6 +48,50 @@ const pedidoExemplo = {
     ],
 };
 
+/**
+ * Retorna uma array com `quantidade` pedidos-exemplo, do mais recente ao mais antigo.
+ * Haverá um intervalo de 1 minuto entre a data de criação de cada pedido.
+ */
+function gerarPedidosExemplo(quantidade) {
+    const UM_MIN_EM_MILISSEGUNDOS = 1 * 60 * 1000;
+    const dataInicial = new Date('2025-11-29T11:22:34.567Z');
+    const pedidos = [];
+
+    for (let i = 0; i < quantidade; i++) {
+        const pedido = {
+            idPedido: String(i),
+            valorTotal: 1368,
+            dataCriacao: new Date(
+                dataInicial.getTime() + UM_MIN_EM_MILISSEGUNDOS * i,
+            ),
+            itens: [
+                {
+                    idItem: 9876,
+                    quantidade: 5,
+                    valor: 123,
+                },
+                {
+                    idItem: 1,
+                    quantidade: 10,
+                    valor: 456,
+                },
+                {
+                    idItem: 5432,
+                    quantidade: 3,
+                    valor: 789,
+                },
+            ],
+        };
+        pedidos.push(pedido);
+    }
+
+    // inverter para obedecer a ordem de mais recente para antigo
+    return pedidos.reverse();
+}
+
+/** 20 pedidos-exemplo. */
+const pedidosExemplo = gerarPedidosExemplo(20);
+
 test('se criarPedido cria o pedido e seus itens', async () => {
     await db.criarPedido(
         pedidoExemplo.idPedido,
@@ -175,4 +219,71 @@ test('se deletarPedidoPorId deleta o pedido e seus itens', async () => {
         [pedidoExemplo.idPedido],
     );
     assert.equal(resultadoItens.rowCount, 0);
+});
+
+test('se obterPedidos retorna todos os pedidos', async () => {
+    const client = await pool.connect();
+    await client.query('BEGIN');
+
+    for (const pedido of pedidosExemplo) {
+        await client.query(
+            `INSERT INTO "Order" (
+                orderId, value, creationDate
+            ) VALUES (
+                $1, $2, $3
+            )`,
+            [pedido.idPedido, pedido.valorTotal, pedido.dataCriacao],
+        );
+
+        for (const item of pedido.itens) {
+            await client.query(
+                `INSERT INTO "Items" (
+                    orderId, productId, quantity, price
+                ) VALUES (
+                    $1, $2, $3, $4
+                )`,
+                [pedido.idPedido, item.idItem, item.quantidade, item.valor],
+            );
+        }
+    }
+    await client.query('COMMIT');
+    client.release();
+
+    const todosPedidos = await db.obterPedidos();
+
+    const dataPrimeiroPedido = new Date(todosPedidos[0].creationDate);
+    const dataUltimoPedido = new Date(
+        todosPedidos[todosPedidos.length - 1].creationDate,
+    );
+    assert(
+        dataPrimeiroPedido > dataUltimoPedido,
+        'deve estar ordenado do mais recente ao mais antigo',
+    );
+
+    // cada pedido foi retornado com valores corretos e na ordem correta?
+    for (let i = 0; i < pedidosExemplo.length; i++) {
+        const pedidoRetornado = todosPedidos[i];
+        const pedidoEsperado = pedidosExemplo[i];
+
+        assert.equal(pedidoRetornado.orderId, pedidoEsperado.idPedido);
+        assert.equal(pedidoRetornado.value, pedidoEsperado.valorTotal);
+        assert.equal(
+            pedidoRetornado.creationDate,
+            pedidoEsperado.dataCriacao.toISOString(),
+        );
+        assert.equal(
+            pedidoRetornado.items.length,
+            pedidoEsperado.itens.length,
+            'deve ter a mesma quantidade de itens',
+        );
+
+        // cada item do pedido foi retornado com valores corretos e na ordem correta?
+        for (let j = 0; j < pedidoEsperado.itens.length; j++) {
+            const itemRetornado = pedidoRetornado.items[j];
+            const itemEsperado = pedidoEsperado.itens[j];
+            assert.equal(itemRetornado.productId, itemEsperado.idItem);
+            assert.equal(itemRetornado.quantity, itemEsperado.quantidade);
+            assert.equal(itemRetornado.price, itemEsperado.valor);
+        }
+    }
 });
