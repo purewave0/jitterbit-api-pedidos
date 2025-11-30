@@ -40,11 +40,11 @@ async function inicializarTabelas() {
  *
  * @param {string} idPedido - ID textual único do pedido.
  * @param {number} valorTotal - Valor total do pedido.
- * @param {string|Date} dataCriacao - Data de criação do pedido.
+ * @param {Date} dataCriacao - Data de criação do pedido.
  * @param {Array<Object>} itens - Lista de itens do pedido.
  *
  * Cada item deve ser um objeto contendo os seguintes campos:
- * @param {string|number} itens[].idItem - ID do produto.
+ * @param {number} itens[].idItem - ID do produto.
  * @param {number} itens[].quantidade - Quantidade do produto.
  * @param {number} itens[].valor - Preço do produto.
  *
