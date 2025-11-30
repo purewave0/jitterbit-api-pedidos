@@ -2,6 +2,7 @@ import './config/carregar-env.js'; // env tem que ser carregado antes de tudo
 import express from 'express';
 
 import db from './db/pedidos.js';
+import rotasApi from './routes/api.js';
 
 const app = express();
 app.use(express.json());
@@ -13,9 +14,6 @@ try {
     process.exit(1);
 }
 
-// TODO: rotas
-app.get('/', (req, res) => {
-    res.json({ mensagem: 'olá, mundo!' });
-});
+app.use('/order', rotasApi);
 
 export default app;
