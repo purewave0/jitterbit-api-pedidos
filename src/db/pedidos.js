@@ -23,8 +23,9 @@ async function inicializarTabelas() {
         -- Itens de pedidos.
         CREATE TABLE IF NOT EXISTS "Items" (
             id SERIAL PRIMARY KEY,
-            -- ID textual do pedido ao qual este item pertence
-            orderId VARCHAR(20) NOT NULL REFERENCES "Order"(orderId),
+            /* ID textual do pedido ao qual este item pertence. se o pedido for
+               deletado, seus itens serão deletados também */
+            orderId VARCHAR(20) NOT NULL REFERENCES "Order"(orderId) ON DELETE CASCADE,
             -- ID do produto
             productId INT NOT NULL,
             -- quantidade pedida
