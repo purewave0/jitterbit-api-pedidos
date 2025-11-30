@@ -86,7 +86,65 @@ async function criarPedido(idPedido, valorTotal, dataCriacao, itens) {
     }
 }
 
+/**
+ * Um item de um pedido.
+ * @typedef {Object} ItemPedido
+ * @property {number} productId - ID do produto.
+ * @property {number} quantity - Quantidade do produto.
+ * @property {number} price - Preço do produto.
+ */
+
+/**
+ * @typedef {Object} Pedido
+ * @property {string} orderId - ID textual único do pedido.
+ * @property {number} value - Valor total do pedido.
+ * @property {string} creationDate - Data de criação do pedido no formato ISO utilizado
+ * pelo JavaScript: YYYY-MM-DDTHH:mm:ss.sssZ.
+ * @property {Array<ItemPedido>} items - Lista de itens do pedido.
+ */
+
+/**
+ * Retorna o pedido desejado ou null.
+ *
+ * @param {string} idPedido - ID textual do pedido a procurar.
+ * @returns {Promise<Pedido|null>} O Pedido desejado, ou null se não existir.
+ * @throws Lança erro caso a consulta falhe.
+ */
+
+async function obterPedidoPorId(idPedido) {
+    const resultadoPedido = await pool.query(
+        `SELECT orderId, value, creationDate FROM "Order" WHERE orderId = $1`,
+        [idPedido],
+    );
+    if (resultadoPedido.rowCount === 0) {
+        // não encontrado.
+        return null;
+    }
+
+    const pedido = resultadoPedido.rows[0];
+
+    const resultadoItens = await pool.query(
+        `SELECT orderId, productId, quantity, price FROM "Items" WHERE orderId = $1`,
+        [idPedido],
+    );
+    const itens = resultadoItens.rows;
+
+    return {
+        orderId: pedido.orderid,
+        value: pedido.value,
+        creationDate: pedido.creationdate.toISOString(),
+        items: itens.map((item) => {
+            return {
+                productId: item.productid,
+                quantity: item.quantity,
+                price: item.price,
+            };
+        }),
+    };
+}
+
 export default {
     inicializarTabelas,
     criarPedido,
+    obterPedidoPorId,
 };
