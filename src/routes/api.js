@@ -151,4 +151,17 @@ router.post('/', async (req, res) => {
         .send();
 });
 
+router.get('/list', async (req, res) => {
+    // TODO: ordenar e paginar de acordo com query strings
+    let pedidos;
+    try {
+        pedidos = await db.obterPedidos();
+    } catch (erro) {
+        console.error('erro ao buscar pedidos:', erro);
+        return res.status(500).json({ erro: 'erro_servidor' });
+    }
+
+    return res.json(pedidos);
+});
+
 export default router;
