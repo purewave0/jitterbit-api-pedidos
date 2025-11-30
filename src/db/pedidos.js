@@ -50,7 +50,7 @@ async function inicializarTabelas() {
 }
 
 /**
- * Cria o pedido e seus itens no banco de dados.
+ * Criar o pedido e seus itens no banco de dados.
  *
  * @param {string} idPedido - ID textual único do pedido.
  * @param {number} valorTotal - Valor total do pedido.
@@ -118,7 +118,7 @@ async function criarPedido(idPedido, valorTotal, dataCriacao, itens) {
  */
 
 /**
- * Retorna o pedido desejado ou null.
+ * Retornar o pedido desejado ou null.
  *
  * @param {string} idPedido - ID textual do pedido a procurar.
  * @returns {Promise<Pedido|null>} O Pedido desejado, ou null se não existir.
