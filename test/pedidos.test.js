@@ -179,6 +179,24 @@ test('se obterPedidoPorId retorna null quando o ID não existe', async () => {
     assert.equal(pedido, null);
 });
 
+test('se pedidoExiste retorna true quando o pedido existe', async () => {
+    await pool.query(
+        `INSERT INTO "Order" (
+            orderId, value, creationDate
+        ) VALUES (
+            $1, $2, $3
+        )`,
+        [
+            pedidoExemplo.idPedido,
+            pedidoExemplo.valorTotal,
+            pedidoExemplo.dataCriacao,
+        ],
+    );
+
+    const existe = await db.pedidoExiste(pedidoExemplo.idPedido);
+    assert(existe, 'pedido deve existir');
+});
+
 test('se deletarPedidoPorId deleta o pedido e seus itens', async () => {
     await pool.query(
         `INSERT INTO "Order" (
