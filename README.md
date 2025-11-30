@@ -39,7 +39,21 @@ O endpoint de criação receberá o seguinte JSON:
 }
 ```
 
-O mesmo deve ser mapeado para o seguinte objeto:
+Depois, armazenar o mesmo no PostgreSQL, que deve conter as seguintes tabelas:
+
+- Order
+  - orderId
+  - value
+  - creationDate
+
+- Items
+  - orderId
+  - productId
+  - quantity
+  - price
+  
+  
+Ao ser retornado por endpoints, o pedido deve ser mapeado para o seguinte objeto:
 
 ```json
 {
@@ -55,19 +69,6 @@ O mesmo deve ser mapeado para o seguinte objeto:
   ]
 }
 ```
-
-Por último, armazenar o pedido no PostgreSQL, que deve conter as seguintes tabelas:
-
-- Order
-  - orderId
-  - value
-  - creationDate
-
-- Items
-  - orderId
-  - productId
-  - quantity
-  - price
 
 ## Autenticação
 
