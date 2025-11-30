@@ -173,4 +173,12 @@ describe('testes da API', () => {
         );
         assert.equal(resultadoItens.rowCount, 0);
     });
+
+    test('se DELETE em /order/ID_PEDIDO com um ID inexistente retorna HTTP 404 + erro', async () => {
+        const resultado = await request(app)
+            .delete(`/order/v12345678vdb`)
+            .expect(404);
+        const resposta = resultado.body;
+        assert.equal(resposta.erro, 'pedido_inexistente');
+    });
 });
