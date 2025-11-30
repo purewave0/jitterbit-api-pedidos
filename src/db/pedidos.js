@@ -168,7 +168,7 @@ async function pedidoExiste(idPedido) {
         `SELECT EXISTS(SELECT 1 FROM "Order" where orderId = $1)`,
         [idPedido],
     );
-    const existe = resultadoPedido.rows[0];
+    const existe = resultadoPedido.rows[0].exists;
     return existe;
 }
 
