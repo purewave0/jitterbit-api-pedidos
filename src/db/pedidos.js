@@ -157,6 +157,22 @@ async function obterPedidoPorId(idPedido) {
 }
 
 /**
+ * Retorna true se o pedido desejado existir no banco de dados.
+ *
+ * @property {string} idPedido - ID do pedido a ser buscado.
+ * @returns {Promise<boolean>}
+ * @throws Lança erro caso a busca falhe.
+ */
+async function pedidoExiste(idPedido) {
+    const resultadoPedido = await pool.query(
+        `SELECT EXISTS(SELECT 1 FROM "Order" where orderId = $1)`,
+        [idPedido],
+    );
+    const existe = resultadoPedido.rows[0];
+    return existe;
+}
+
+/**
  * Atualizar o pedido desejado com os dados fornecidos.
  * Se o pedido não existir, não faz nada.
  *
@@ -272,6 +288,7 @@ export default {
     inicializarTabelas,
     criarPedido,
     obterPedidoPorId,
+    pedidoExiste,
     atualizarPedidoPorId,
     deletarPedidoPorId,
     obterPedidos,
