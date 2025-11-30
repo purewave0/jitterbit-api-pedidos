@@ -157,6 +157,52 @@ async function obterPedidoPorId(idPedido) {
 }
 
 /**
+ * Atualizar o pedido desejado com os dados fornecidos.
+ * Se o pedido não existir, não faz nada.
+ *
+ * @param {string} idPedido - ID textual do pedido a ser atualizado.
+ * @param {number} valorTotal - Novo valor total do pedido.
+ * @param {Array<Object>} itens - Nova lista de itens do pedido.
+ *
+ * Cada item deve ser um objeto contendo os seguintes campos:
+ * @param {number} itens[].idItem - ID do produto.
+ * @param {number} itens[].quantidade - Quantidade do produto.
+ * @param {number} itens[].valor - Preço do produto.
+
+ * @returns {Promise<void>}
+ * @throws Lança erro e dá ROLLBACK caso a transação falhe.
+ */
+async function atualizarPedidoPorId(idPedido, valorTotal, itens) {
+    const client = await pool.connect();
+    try {
+        await client.query('BEGIN');
+
+        await client.query('UPDATE "Order" SET value=$1', [valorTotal]);
+
+        // deletar os itens deste pedido...
+        await client.query('DELETE FROM "Items" where orderId=$1', [idPedido]);
+        // ...para substituí-los pelos novos
+        for (const item of itens) {
+            await client.query(
+                `INSERT INTO "Items" (
+                    orderId, productId, quantity, price
+                ) VALUES (
+                    $1, $2, $3, $4
+                )`,
+                [idPedido, item.idItem, item.quantidade, item.valor],
+            );
+        }
+
+        await client.query('COMMIT');
+    } catch (erro) {
+        await client.query('ROLLBACK');
+        throw erro;
+    } finally {
+        client.release();
+    }
+}
+
+/**
  * Deleta o pedido desejado, juntamente com todos seus itens.
  *
  * @param {string} idPedido - ID textual do pedido a ser deletado.
@@ -225,6 +271,7 @@ export default {
     inicializarTabelas,
     criarPedido,
     obterPedidoPorId,
+    atualizarPedidoPorId,
     deletarPedidoPorId,
     obterPedidos,
 };
