@@ -66,7 +66,7 @@ function gerarPedidosExemploAPI(quantidade) {
     return pedidos.reverse();
 }
 
-/** 20 pedidos-exemplo. */
+/** 20 pedidos-exemplo no formato que a API espera. */
 const pedidosExemploAPI = gerarPedidosExemploAPI(20);
 
 export default {
