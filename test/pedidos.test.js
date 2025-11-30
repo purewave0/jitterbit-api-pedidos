@@ -197,6 +197,11 @@ test('se pedidoExiste retorna true quando o pedido existe', async () => {
     assert(existe, 'pedido deve existir');
 });
 
+test('se pedidoExiste retorna false quando o pedido não existe', async () => {
+    const existe = await db.pedidoExiste('v12345678vdb');
+    assert(!existe, 'pedido não deve existir');
+});
+
 test('se deletarPedidoPorId deleta o pedido e seus itens', async () => {
     await pool.query(
         `INSERT INTO "Order" (
