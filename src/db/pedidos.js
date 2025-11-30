@@ -204,6 +204,7 @@ async function atualizarPedidoPorId(idPedido, valorTotal, itens) {
 
 /**
  * Deleta o pedido desejado, juntamente com todos seus itens.
+ * Se o pedido não existir, não faz nada.
  *
  * @param {string} idPedido - ID textual do pedido a ser deletado.
  * @returns {Promise<void>}
