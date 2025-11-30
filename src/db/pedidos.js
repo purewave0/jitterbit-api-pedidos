@@ -12,7 +12,7 @@ async function inicializarTabelas() {
     const client = await pool.connect();
     try {
         await client.query('BEGIN');
-        await pool.query(`
+        await client.query(`
             -- Pedidos feitos.
             CREATE TABLE IF NOT EXISTS "Order" (  -- aspas porque Order é palavra reservada
                 id SERIAL PRIMARY KEY,
@@ -25,7 +25,7 @@ async function inicializarTabelas() {
                 creationDate TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )
         `);
-        await pool.query(`
+        await client.query(`
             -- Itens de pedidos.
             CREATE TABLE IF NOT EXISTS "Items" (
                 id SERIAL PRIMARY KEY,
