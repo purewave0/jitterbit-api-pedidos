@@ -2,38 +2,51 @@
 
 import pool from '../config/db.js';
 
-/** Criar as tabelas (Order, Items) caso não existam. */
+/**
+ * Criar as tabelas Order e Items caso não existam.
+ *
+ * @returns {Promise<void>}
+ * @throws Lança erro e dá ROLLBACK caso a transação falhe.
+ */
 async function inicializarTabelas() {
-    // um ID (por exemplo v10089015vdb-01) tem 15 caracteres, mas escolhemos 20 caso
-    // ele venha a crescer de tamanho
-    // TODO: mudar essas operações para transaction
-    await pool.query(`
-        -- Pedidos feitos.
-        CREATE TABLE IF NOT EXISTS "Order" (  -- aspas porque Order é palavra reservada
-            id SERIAL PRIMARY KEY,
-            -- ID textual do pedido
-            orderId VARCHAR(20) UNIQUE NOT NULL,
-            -- valor do pedido
-            value INT NOT NULL,
-            -- quando o pedido foi criado
-            creationDate TIMESTAMPTZ NOT NULL DEFAULT NOW()
-        )
-    `);
-    await pool.query(`
-        -- Itens de pedidos.
-        CREATE TABLE IF NOT EXISTS "Items" (
-            id SERIAL PRIMARY KEY,
-            /* ID textual do pedido ao qual este item pertence. se o pedido for
-               deletado, seus itens serão deletados também */
-            orderId VARCHAR(20) NOT NULL REFERENCES "Order"(orderId) ON DELETE CASCADE,
-            -- ID do produto
-            productId INT NOT NULL,
-            -- quantidade pedida
-            quantity INT NOT NULL,
-            -- preço unitário
-            price INT NOT NULL
-        )
-    `);
+    const client = await pool.connect();
+    try {
+        await client.query('BEGIN');
+        await pool.query(`
+            -- Pedidos feitos.
+            CREATE TABLE IF NOT EXISTS "Order" (  -- aspas porque Order é palavra reservada
+                id SERIAL PRIMARY KEY,
+                /* ID textual do pedido. um ID (por exemplo v10089015vdb-01) tem 15
+                   caracteres, mas escolhemos 20 caso ele venha a crescer de tamanho */
+                orderId VARCHAR(20) UNIQUE NOT NULL,
+                -- valor do pedido
+                value INT NOT NULL,
+                -- quando o pedido foi criado
+                creationDate TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )
+        `);
+        await pool.query(`
+            -- Itens de pedidos.
+            CREATE TABLE IF NOT EXISTS "Items" (
+                id SERIAL PRIMARY KEY,
+                /* ID textual do pedido ao qual este item pertence. se o pedido for
+                deletado, seus itens serão deletados também */
+                orderId VARCHAR(20) NOT NULL REFERENCES "Order"(orderId) ON DELETE CASCADE,
+                -- ID do produto
+                productId INT NOT NULL,
+                -- quantidade pedida
+                quantity INT NOT NULL,
+                -- preço unitário
+                price INT NOT NULL
+            )
+        `);
+        await client.query('COMMIT');
+    } catch (erro) {
+        await client.query('ROLLBACK');
+        throw erro;
+    } finally {
+        client.release();
+    }
 }
 
 /**
