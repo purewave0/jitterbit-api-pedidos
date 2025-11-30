@@ -79,7 +79,6 @@ describe('testes dos pedidos no banco de dados', () => {
         await pool.query(
             `TRUNCATE TABLE "Order", "Items" RESTART IDENTITY CASCADE;`,
         );
-        console.log('cleaned');
     });
 
     test('se criarPedido cria o pedido e seus itens', async () => {
