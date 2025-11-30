@@ -134,3 +134,45 @@ test('se obterPedidoPorId retorna null quando o ID não existe', async () => {
     const pedido = await db.obterPedidoPorId('v12345678vdb');
     assert.equal(pedido, null);
 });
+
+test('se deletarPedidoPorId deleta o pedido e seus itens', async () => {
+    await pool.query(
+        `INSERT INTO "Order" (
+            orderId, value, creationDate
+        ) VALUES (
+            $1, $2, $3
+        )`,
+        [
+            pedidoExemplo.idPedido,
+            pedidoExemplo.valorTotal,
+            pedidoExemplo.dataCriacao,
+        ],
+    );
+
+    for (const item of pedidoExemplo.itens) {
+        await pool.query(
+            `INSERT INTO "Items" (
+                orderId, productId, quantity, price
+            ) VALUES (
+                $1, $2, $3, $4
+            )`,
+            [pedidoExemplo.idPedido, item.idItem, item.quantidade, item.valor],
+        );
+    }
+
+    await db.deletarPedidoPorId(pedidoExemplo.idPedido);
+
+    // agora, ver se foram mesmo deletados
+
+    const resultadoPedido = await pool.query(
+        `SELECT orderId FROM "Order" WHERE orderId = $1`,
+        [pedidoExemplo.idPedido],
+    );
+    assert.equal(resultadoPedido.rowCount, 0);
+
+    const resultadoItens = await pool.query(
+        `SELECT orderId FROM "Items" WHERE orderId = $1`,
+        [pedidoExemplo.idPedido],
+    );
+    assert.equal(resultadoItens.rowCount, 0);
+});
