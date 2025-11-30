@@ -89,3 +89,43 @@ test('se criarPedido cria o pedido e seus itens', async () => {
         assert.equal(itemRetornado.price, itemEsperado.valor);
     }
 });
+
+test('se obterPedidoPorId retorna o pedido e seus itens obedecendo o modelo do desafio', async () => {
+    await pool.query(
+        `INSERT INTO "Order" (
+            orderId, value, creationDate
+        ) VALUES (
+            $1, $2, $3
+        )`,
+        [
+            pedidoExemplo.idPedido,
+            pedidoExemplo.valorTotal,
+            pedidoExemplo.dataCriacao,
+        ],
+    );
+
+    for (const item of pedidoExemplo.itens) {
+        await pool.query(
+            `INSERT INTO "Items" (
+                orderId, productId, quantity, price
+            ) VALUES (
+                $1, $2, $3, $4
+            )`,
+            [pedidoExemplo.idPedido, item.idItem, item.quantidade, item.valor],
+        );
+    }
+
+    const pedido = await db.obterPedidoPorId(pedidoExemplo.idPedido);
+    assert.equal(pedido.orderId, pedidoExemplo.idPedido);
+    assert.equal(pedido.value, pedidoExemplo.valorTotal);
+    assert.equal(pedido.creationDate, pedidoExemplo.dataCriacao.toISOString());
+
+    // cada item foi retornado com valores corretos e na ordem correta?
+    for (let i = 0; i < pedidoExemplo.itens.length; i++) {
+        const itemRetornado = pedido.items[i];
+        const itemEsperado = pedidoExemplo.itens[i];
+        assert.equal(itemRetornado.productId, itemEsperado.idItem);
+        assert.equal(itemRetornado.quantity, itemEsperado.quantidade);
+        assert.equal(itemRetornado.price, itemEsperado.valor);
+    }
+});
