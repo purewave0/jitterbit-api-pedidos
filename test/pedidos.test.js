@@ -6,15 +6,21 @@ import assert from 'node:assert/strict';
 import pool from '../src/config/db.js';
 import db from '../src/db/pedidos.js';
 
+// antes da suíte inteira
 test.before(async () => {
     await db.inicializarTabelas();
 });
 
-test.after(async () => {
+// após cada teste
+test.afterEach(async () => {
     // resetar todas tabelas, incluindo IDs primários seriais
     await pool.query(
         'TRUNCATE TABLE "Items", "Order" RESTART IDENTITY CASCADE',
     );
+});
+
+// após a suíte inteira
+test.after(async () => {
     await pool.end();
 });
 
