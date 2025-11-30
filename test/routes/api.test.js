@@ -1,0 +1,70 @@
+/** Endpoints da API para gerenciar pedidos. */
+
+import { test, describe } from 'node:test';
+import assert from 'node:assert/strict';
+import request from 'supertest';
+
+import pool from '../../src/config/db.js';
+import app from '../../src/app.js';
+import fixtures from './fixtures.mjs';
+
+const { pedidoExemploAPI } = fixtures;
+
+describe('testes da API', () => {
+    // antes de cada teste
+    test.beforeEach(async () => {
+        // resetar todas as alterações feitas
+        await pool.query(
+            `TRUNCATE TABLE "Order", "Items" RESTART IDENTITY CASCADE;`,
+        );
+    });
+
+    test('se POST em /order cria o pedido e retorna sua Location que inclui o ID codificado', async () => {
+        const resposta = await request(app)
+            .post('/order')
+            .send(pedidoExemploAPI)
+            .expect(201);
+
+        const locationEsperada = `/order/${encodeURIComponent(pedidoExemploAPI.numeroPedido)}`;
+        assert.equal(
+            resposta.headers.location,
+            locationEsperada,
+            'o cabeçalho Location deve apontar para /order/ + o ID codificado do pedido',
+        );
+
+        // agora, obter os dados inseridos para compará-los
+
+        const resultadoPedido = await pool.query(
+            `SELECT orderId, value, creationDate FROM "Order" WHERE orderId=$1`,
+            [pedidoExemploAPI.numeroPedido],
+        );
+        const pedidoRetornado = resultadoPedido.rows[0];
+        assert.equal(pedidoRetornado.orderid, pedidoExemploAPI.numeroPedido);
+        assert.equal(pedidoRetornado.value, pedidoExemploAPI.valorTotal);
+        assert.equal(
+            pedidoRetornado.creationdate.getTime(),
+            new Date(pedidoExemploAPI.dataCriacao).getTime(),
+        );
+
+        const resultadoItens = await pool.query(
+            `SELECT orderId, productId, quantity, price FROM "Items" WHERE orderId=$1`,
+            [pedidoExemploAPI.numeroPedido],
+        );
+        const itensRetornados = resultadoItens.rows;
+        assert.equal(
+            itensRetornados.length,
+            pedidoExemploAPI.items.length,
+            'deve ter a mesma quantidade de itens',
+        );
+
+        // cada item foi inserido com valores corretos e na ordem correta?
+        for (let i = 0; i < pedidoExemploAPI.items.length; i++) {
+            const itemRetornado = itensRetornados[i];
+            const itemEsperado = pedidoExemploAPI.items[i];
+            assert.equal(itemRetornado.orderid, pedidoExemploAPI.numeroPedido);
+            assert.equal(String(itemRetornado.productid), itemEsperado.idItem);
+            assert.equal(itemRetornado.quantity, itemEsperado.quantidadeItem);
+            assert.equal(itemRetornado.price, itemEsperado.valorItem);
+        }
+    });
+});
