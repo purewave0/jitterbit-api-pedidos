@@ -287,3 +287,89 @@ test('se obterPedidos retorna todos os pedidos', async () => {
         }
     }
 });
+
+test('se atualizarPedidoPorId atualiza o pedido e seus itens', async () => {
+    const client = await pool.connect();
+    await client.query('BEGIN');
+
+    await client.query(
+        `INSERT INTO "Order" (
+            orderId, value, creationDate
+        ) VALUES (
+            $1, $2, $3
+        )`,
+        [
+            pedidoExemplo.idPedido,
+            pedidoExemplo.valorTotal,
+            pedidoExemplo.dataCriacao,
+        ],
+    );
+
+    for (const item of pedidoExemplo.itens) {
+        await client.query(
+            `INSERT INTO "Items" (
+                orderId, productId, quantity, price
+            ) VALUES (
+                $1, $2, $3, $4
+            )`,
+            [pedidoExemplo.idPedido, item.idItem, item.quantidade, item.valor],
+        );
+    }
+
+    await client.query('COMMIT');
+    client.release();
+
+    const novoValorTotal = 555;
+    const novosItens = [
+        {
+            idItem: 1000,
+            quantidade: 500,
+            valor: 111,
+        },
+        {
+            idItem: 2,
+            quantidade: 1,
+            valor: 444,
+        },
+    ];
+
+    const pedido = await db.atualizarPedidoPorId(
+        pedidoExemplo.idPedido,
+        novoValorTotal,
+        novosItens,
+    );
+
+    // agora, obter os dados armazenados para compará-los
+
+    const resultadoPedido = await pool.query(
+        `SELECT orderId, value, creationDate FROM "Order" WHERE orderId=$1`,
+        [pedidoExemplo.idPedido],
+    );
+    const pedidoRetornado = resultadoPedido.rows[0];
+    assert.equal(
+        pedidoRetornado.value,
+        novoValorTotal,
+        'deve ter atualizado o valor total',
+    );
+
+    const resultadoItens = await pool.query(
+        `SELECT orderId, productId, quantity, price FROM "Items" WHERE orderId=$1`,
+        [pedidoExemplo.idPedido],
+    );
+    const itensRetornados = resultadoItens.rows;
+    assert.equal(
+        itensRetornados.length,
+        novosItens.length,
+        'deve ter a mesma quantidade de itens',
+    );
+
+    // cada item foi atualizado com valores corretos e na ordem correta?
+    for (let i = 0; i < novosItens.length; i++) {
+        const itemRetornado = itensRetornados[i];
+        const itemEsperado = novosItens[i];
+        assert.equal(itemRetornado.orderid, pedidoExemplo.idPedido);
+        assert.equal(itemRetornado.productid, itemEsperado.idItem);
+        assert.equal(itemRetornado.quantity, itemEsperado.quantidade);
+        assert.equal(itemRetornado.price, itemEsperado.valor);
+    }
+});
