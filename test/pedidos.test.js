@@ -129,3 +129,8 @@ test('se obterPedidoPorId retorna o pedido e seus itens obedecendo o modelo do d
         assert.equal(itemRetornado.price, itemEsperado.valor);
     }
 });
+
+test('se obterPedidoPorId retorna null quando o ID não existe', async () => {
+    const pedido = await db.obterPedidoPorId('v12345678vdb');
+    assert.equal(pedido, null);
+});
