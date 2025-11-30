@@ -124,7 +124,7 @@ async function obterPedidoPorId(idPedido) {
     const pedido = resultadoPedido.rows[0];
 
     const resultadoItens = await pool.query(
-        `SELECT orderId, productId, quantity, price FROM "Items" WHERE orderId = $1`,
+        `SELECT productId, quantity, price FROM "Items" WHERE orderId = $1`,
         [idPedido],
     );
     const itens = resultadoItens.rows;
