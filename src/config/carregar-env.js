@@ -2,13 +2,13 @@
 
 import dotenv from 'dotenv';
 
-const emProducao = process.env.NODE_ENV === 'production';
+const emTestes = process.env.NODE_ENV === 'test';
 dotenv.config({
     // carregar configurações distintas dependendo do ambiente. Por exemplo, um banco
-    // de dados para prod, outro para teste
-    path: emProducao ? '.env' : '.env.test',
+    // de dados para desenvolvimento, outro para teste
+    path: emTestes ? '.env.test' : '.env',
 });
 
-console.log(`ambiente carregado: ${emProducao ? 'PROD' : 'TEST'}`);
+console.log(`ambiente carregado: ${emTestes ? 'TEST' : 'DEV'}`);
 
 export default true;
