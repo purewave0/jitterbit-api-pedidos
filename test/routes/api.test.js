@@ -97,6 +97,36 @@ describe('testes da API', () => {
         }
     });
 
+    test('se POST em /order passando valores inválidos retorna os erros apropriados', async () => {
+        // mapeamento entre um campo e um valor seu que seria considerado inválido
+        const campoParaValorInvalido = {
+            numeroPedido: -123, // só aceitaria string de tamanho específico
+            valorTotal: 'abc', // só aceitaria número igual ou maior que 0
+            dataCriacao: 'abc', // só aceitaria o que o Date() aceitaria
+            items: 123, // só aceitaria array, opcionalmente com itens
+        };
+        const campos = Object.keys(campoParaValorInvalido);
+
+        // para cada campo, vamos tentar criar um pedido com tal campo inválido
+        for (const campo of campos) {
+            const pedidoComEsteCampoInvalido =
+                structuredClone(pedidoExemploAPI);
+            pedidoComEsteCampoInvalido[campo] = campoParaValorInvalido[campo];
+
+            const resposta = await request(app)
+                .post('/order')
+                .send(pedidoComEsteCampoInvalido)
+                .expect(400);
+            const erro = resposta.body;
+            assert.equal(erro.erro, 'campo_invalido');
+            assert.equal(
+                erro.campo,
+                campo,
+                'o erro deve indicar esse campo como inválido',
+            );
+        }
+    });
+
     test('se GET em /order/list retorna todos os pedidos inseridos no formato do desafio', async () => {
         for (const pedido of pedidosExemploAPI) {
             await pool.query(
