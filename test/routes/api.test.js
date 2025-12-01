@@ -83,7 +83,7 @@ describe('testes da API', () => {
                 .send(pedidoSemEsteCampo)
                 .expect(400);
             const erro = resposta.body;
-            assert.equal(erro.erro, 'campo_faltando');
+            assert.equal(erro.erro, 'campo_ausente');
             assert.equal(
                 erro.campo,
                 campo,
@@ -416,7 +416,7 @@ describe('testes da API', () => {
                 .send(atualizacaoSemEsteCampo)
                 .expect(400);
             const erro = resposta.body;
-            assert.equal(erro.erro, 'campo_faltando');
+            assert.equal(erro.erro, 'campo_ausente');
             assert.equal(
                 erro.campo,
                 campo,

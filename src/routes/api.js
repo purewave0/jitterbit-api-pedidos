@@ -35,7 +35,7 @@ router.post('/', async (req, res) => {
     }
     const idPedidoBruto = req.body.numeroPedido;
     if (idPedidoBruto === undefined) {
-        return erroCampo(res, 'campo_faltando', 'numeroPedido');
+        return erroCampo(res, 'campo_ausente', 'numeroPedido');
     }
     const idPedido = String(idPedidoBruto);
     if (!validarIdPedido(idPedido)) {
@@ -44,7 +44,7 @@ router.post('/', async (req, res) => {
 
     const valorTotalBruto = req.body.valorTotal;
     if (valorTotalBruto === undefined) {
-        return erroCampo(res, 'campo_faltando', 'valorTotal');
+        return erroCampo(res, 'campo_ausente', 'valorTotal');
     }
     const valorTotal = Number(valorTotalBruto);
     if (isNaN(valorTotal) || valorTotal < 0) {
@@ -71,7 +71,7 @@ router.post('/', async (req, res) => {
 
     const itensBruto = req.body.items;
     if (itensBruto === undefined) {
-        return erroCampo(res, 'campo_faltando', 'items');
+        return erroCampo(res, 'campo_ausente', 'items');
     }
     // TODO: extrair para uma função de validar itens de pedido?
     if (!Array.isArray(itensBruto)) {
@@ -80,7 +80,7 @@ router.post('/', async (req, res) => {
     for (const [indice, item] of itensBruto.entries()) {
         const idItemBruto = item.idItem;
         if (idItemBruto === undefined) {
-            return erroCampo(res, 'campo_faltando', `items[${indice}].idItem`);
+            return erroCampo(res, 'campo_ausente', `items[${indice}].idItem`);
         }
         // o idItem é recebido como String. validá-lo como número
         const idItem = Number(idItemBruto);
@@ -92,7 +92,7 @@ router.post('/', async (req, res) => {
         if (quantidadeBruto === undefined) {
             return erroCampo(
                 res,
-                'campo_faltando',
+                'campo_ausente',
                 `items[${indice}].quantidadeItem`,
             );
         }
@@ -109,7 +109,7 @@ router.post('/', async (req, res) => {
         if (valorBruto === undefined) {
             return erroCampo(
                 res,
-                'campo_faltando',
+                'campo_ausente',
                 `items[${indice}].valorItem`,
             );
         }
@@ -200,7 +200,7 @@ router.put('/:idPedido', async (req, res) => {
 
     const valorTotalBruto = req.body.valorTotal;
     if (valorTotalBruto === undefined) {
-        return erroCampo(res, 'campo_faltando', 'valorTotal');
+        return erroCampo(res, 'campo_ausente', 'valorTotal');
     }
     const valorTotal = Number(valorTotalBruto);
     if (isNaN(valorTotal)) {
@@ -212,7 +212,7 @@ router.put('/:idPedido', async (req, res) => {
         // ao atualizar o pedido, todos os campos modificáveis são obrigatórios.
         // a dataCriacao é modificável, então aqui ela é obrigatória (diferentemente
         // da criação de pedidos, onde ela é opcional)
-        return erroCampo(res, 'campo_faltando', 'dataCriacao');
+        return erroCampo(res, 'campo_ausente', 'dataCriacao');
     }
     const dataCriacao = new Date(dataCriacaoBruta);
     const enviouDataValida = !isNaN(dataCriacao);
@@ -222,7 +222,7 @@ router.put('/:idPedido', async (req, res) => {
 
     const itensBruto = req.body.items;
     if (itensBruto === undefined) {
-        return erroCampo(res, 'campo_faltando', 'items');
+        return erroCampo(res, 'campo_ausente', 'items');
     }
     if (!Array.isArray(itensBruto)) {
         return erroCampo(res, 'campo_invalido', 'items');
@@ -230,7 +230,7 @@ router.put('/:idPedido', async (req, res) => {
     for (const [indice, item] of itensBruto.entries()) {
         const idItemBruto = item.idItem;
         if (idItemBruto === undefined) {
-            return erroCampo(res, 'campo_faltando', `items[${indice}].idItem`);
+            return erroCampo(res, 'campo_ausente', `items[${indice}].idItem`);
         }
         const idItem = Number(idItemBruto);
         if (!Number.isInteger(idItem) || idItem < 0) {
@@ -241,7 +241,7 @@ router.put('/:idPedido', async (req, res) => {
         if (quantidadeBruto === undefined) {
             return erroCampo(
                 res,
-                'campo_faltando',
+                'campo_ausente',
                 `items[${indice}].quantidadeItem`,
             );
         }
@@ -258,7 +258,7 @@ router.put('/:idPedido', async (req, res) => {
         if (valorBruto === undefined) {
             return erroCampo(
                 res,
-                'campo_faltando',
+                'campo_ausente',
                 `items[${indice}].valorItem`,
             );
         }
