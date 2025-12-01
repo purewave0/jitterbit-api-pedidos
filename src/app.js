@@ -16,6 +16,7 @@ try {
     process.exit(1);
 }
 
+// -- swagger --
 const opcoes = {
     definition: {
         openapi: '3.1.1',
@@ -34,7 +35,6 @@ const opcoes = {
     },
     apis: ['./src/routes/api.js'], // rotas documentadas
 };
-
 const specs = swaggerJsdoc(opcoes);
 app.use('/docs', swaggerUi.serve, swaggerUi.setup(specs));
 
