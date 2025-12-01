@@ -301,37 +301,62 @@ async function obterPedidos(ordem = OrdemPedidos.DATA_DESC) {
 
     switch (ordem) {
         case OrdemPedidos.VALOR_DESC:
-            ordenacaoSQL = 'value DESC';
+            ordenacaoSQL = 'p.value DESC';
             break;
         case OrdemPedidos.VALOR_ASC:
-            ordenacaoSQL = 'value ASC';
+            ordenacaoSQL = 'p.value ASC';
             break;
         case OrdemPedidos.DATA_ASC:
-            ordenacaoSQL = 'creationDate ASC';
+            ordenacaoSQL = 'p.creationDate ASC';
             break;
         case OrdemPedidos.DATA_DESC: // padrão
         default:
-            ordenacaoSQL = 'creationDate DESC';
+            ordenacaoSQL = 'p.creationDate DESC';
             break;
     }
 
-    const resultadoPedidos = await pool.query(
-        `SELECT orderId, value, creationDate FROM "Order" ORDER BY ${ordenacaoSQL}`,
+    const resultado = await pool.query(
+        `
+         SELECT
+             p.orderId, p.value, p.creationDate,
+             i.productId, i.quantity, i.price
+         FROM "Order" p
+         LEFT JOIN "Items" i ON p.orderId = i.orderId
+         ORDER BY ${ordenacaoSQL}
+         `,
     );
-    const pedidos = resultadoPedidos.rows;
+    const pedidosComItens = resultado.rows;
+    // o resultado contém uma linha para cada item. como um pedido pode ter vários
+    // itens, haverá dados de pedidos duplicados. assim, precisamos agrupar os itens
+    // com seus pedidos
 
-    const todosPedidos = [];
-    for (const pedido of pedidos) {
-        const resultadoItens = await pool.query(
-            `SELECT productId, quantity, price FROM "Items" WHERE orderId = $1`,
-            [pedido.orderid],
-        );
-        const itens = resultadoItens.rows;
+    // map de idPedido para pedido
+    const pedidosMap = new Map();
+    for (const pedidoComItem of pedidosComItens) {
+        const adicionouEstePedido = pedidosMap.has(pedidoComItem.orderid);
+        if (!adicionouEstePedido) {
+            pedidosMap.set(pedidoComItem.orderid, {
+                orderid: pedidoComItem.orderid,
+                value: pedidoComItem.value,
+                creationdate: pedidoComItem.creationdate,
+                items: [],
+            });
+        }
 
-        todosPedidos.push(mapearPedidoDB(pedido, itens));
+        // ligar o item ao seu pedido
+        const item = {
+            productid: pedidoComItem.productid,
+            quantity: pedidoComItem.quantity,
+            price: pedidoComItem.price,
+        };
+        pedidosMap.get(pedidoComItem.orderid).items.push(item);
     }
 
-    return todosPedidos;
+    const pedidosDB = Array.from(pedidosMap.values());
+    const pedidos = pedidosDB.map((pedido) =>
+        mapearPedidoDB(pedido, pedido.items),
+    );
+    return pedidos;
 }
 
 export default {
