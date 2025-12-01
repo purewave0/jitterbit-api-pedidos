@@ -222,6 +222,48 @@ describe('testes dos pedidos no banco de dados', () => {
         }
     });
 
+    test('se obterPedidos ordenado por data retorna todos os pedidos na ordem correta', async () => {
+        for (const pedido of pedidosExemplo) {
+            await pool.query(
+                `INSERT INTO "Order" (orderId, value, creationDate)
+                VALUES ($1, $2, $3)`,
+                [pedido.idPedido, pedido.valorTotal, pedido.dataCriacao],
+            );
+        }
+
+        // -- decrescente --
+        // ordenar o exemplo para compararmos
+        const esperadosDataDecrescente = [...pedidosExemplo].sort(
+            (a, b) => new Date(b.dataCriacao) - new Date(a.dataCriacao),
+        );
+
+        const retornadosDataDecrescente = await db.obterPedidos(
+            db.OrdemPedidos.DATA_DESC,
+        );
+
+        // os pedidos foram retornados na ordem correta?
+        for (let i = 0; i < esperadosDataDecrescente.length; i++) {
+            const pedidoRetornado = retornadosDataDecrescente[i];
+            const pedidoEsperado = esperadosDataDecrescente[i];
+
+            // basta testar o valor, já que é a chave de ordenação
+            assert.equal(pedidoRetornado.value, pedidoEsperado.valorTotal);
+        }
+
+        // -- crescente --
+        const esperadosDataCrescente = esperadosDataDecrescente.reverse();
+
+        const retornadosDataCrescente = await db.obterPedidos(
+            db.OrdemPedidos.DATA_ASC,
+        );
+
+        for (let i = 0; i < esperadosDataCrescente.length; i++) {
+            const pedidoRetornado = retornadosDataCrescente[i];
+            const pedidoEsperado = esperadosDataCrescente[i];
+            assert.equal(pedidoRetornado.value, pedidoEsperado.valorTotal);
+        }
+    });
+
     test('se obterPedidos ordenado por valor retorna todos os pedidos na ordem correta', async () => {
         for (const pedido of pedidosExemplo) {
             await pool.query(
