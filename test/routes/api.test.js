@@ -268,6 +268,29 @@ describe('testes da API', () => {
         }
     });
 
+    test('se PUT em /order/ID_PEDIDO com um ID inexistente retorna HTTP 404 + erro', async () => {
+        const novoValorTotal = 555;
+        const novosItens = [
+            {
+                idItem: '1000',
+                quantidadeItem: 500,
+                valorItem: 111,
+            },
+            {
+                idItem: '2',
+                quantidadeItem: 1,
+                valorItem: 444,
+            },
+        ];
+
+        const resultado = await request(app)
+            .put(`/order/${pedidoExemploAPI.numeroPedido}`)
+            .send({ valorTotal: novoValorTotal, items: novosItens })
+            .expect(404);
+        const resposta = resultado.body;
+        assert.equal(resposta.erro, 'pedido_inexistente');
+    });
+
     test('se DELETE em /order/ID_PEDIDO deleta o pedido e seus itens', async () => {
         await pool.query(
             `INSERT INTO "Order" (orderId, value, creationDate)
