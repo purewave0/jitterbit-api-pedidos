@@ -185,6 +185,55 @@ describe('testes da API', () => {
         }
     });
 
+    test('se GET em /order/list ordenado por valor retorna todos os pedidos na ordem correta', async () => {
+        for (const pedido of pedidosExemploAPI) {
+            await pool.query(
+                `INSERT INTO "Order" (orderId, value, creationDate)
+                VALUES ($1, $2, $3)`,
+                [
+                    pedido.numeroPedido,
+                    pedido.valorTotal,
+                    new Date(pedido.dataCriacao),
+                ],
+            );
+        }
+
+        // -- decrescente --
+        // ordenar o exemplo para compararmos
+        const esperadosValorDecrescente = [...pedidosExemploAPI].sort(
+            (a, b) => b.valorTotal - a.valorTotal,
+        );
+
+        const respostaValorDecrescente = await request(app)
+            .get('/order/list?sort=value-desc')
+            .expect(200);
+        const retornadosValorDecrescente = respostaValorDecrescente.body;
+
+        // os pedidos foram retornados na ordem correta?
+        for (let i = 0; i < esperadosValorDecrescente.length; i++) {
+            const pedidoRetornado = retornadosValorDecrescente[i];
+            const pedidoEsperado = esperadosValorDecrescente[i];
+
+            // basta testar o valor, já que é a chave de ordenação
+            assert.equal(pedidoRetornado.value, pedidoEsperado.valorTotal);
+        }
+
+        // -- crescente --
+        const esperadosValorCrescente = esperadosValorDecrescente.reverse();
+
+        const respostaValorCrescente = await request(app)
+            .get('/order/list?sort=value-asc')
+            .expect(200);
+        const retornadosValorCrescente = respostaValorCrescente.body;
+
+        for (let i = 0; i < esperadosValorCrescente.length; i++) {
+            const pedidoRetornado = retornadosValorCrescente[i];
+            const pedidoEsperado = esperadosValorCrescente[i];
+
+            assert.equal(pedidoRetornado.value, pedidoEsperado.valorTotal);
+        }
+    });
+
     test('se GET em /order/ID_PEDIDO retorna o pedido no formato do desafio', async () => {
         await pool.query(
             `INSERT INTO "Order" (orderId, value, creationDate)
