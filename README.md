@@ -12,7 +12,7 @@ especificação original.
 persistência e ordem.
 - Testes de integração para endpoints da API, verificando resultados, persistência,
 ordem e erros.
-- Integração contínua via GitHub Actions. (TODO)
+- Integração contínua via GitHub Actions.
 - Permitir ordenar os pedidos retornados por data ou por valor, em ordem crescente ou
 decrescente.
 - Mensagens de erro detalhadas nas rotas, indicando exatamente qual campo está ausente

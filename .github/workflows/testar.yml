@@ -1,0 +1,49 @@
+name: Testar
+
+on: push
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres
+        # configurações do postgres
+        env:
+          POSTGRES_USER: dbuser
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: test_jitterbit
+        # mapear porta do postgres para o host
+        ports:
+          - 5432:5432
+        # esperar o serviço ficar disponível
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar o Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.x"
+          cache: "npm"
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Criar o .env.test
+        run: |
+          echo "DB_HOST=localhost" > .env.test
+          echo "DB_NAME=test_jitterbit" >> .env.test
+          echo "DB_PORT=5432" >> .env.test
+          echo "DB_USER=dbuser" >> .env.test
+          echo "DB_PASSWORD=postgres" >> .env.test
+
+      - name: Testar
+        run: npm test
