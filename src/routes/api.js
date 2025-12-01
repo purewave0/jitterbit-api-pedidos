@@ -354,6 +354,46 @@ router.put('/:idPedido', async (req, res) => {
     return res.sendStatus(204);
 });
 
+/**
+ * @openapi
+ * /order/{idPedido}:
+ *   delete:
+ *     summary: Deleta um pedido pelo ID.
+ *     description: Deleta um pedido existente. Retorna 204 se removido com sucesso.
+ *     tags:
+ *       - Pedidos
+ *     parameters:
+ *       - in: path
+ *         name: idPedido
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID textual do pedido a ser deletado.
+ *         example: "v10089016vdb-01"
+ *     responses:
+ *       '204':
+ *         description: Pedido deletado com sucesso.
+ *       '404':
+ *         description: Pedido não encontrado.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 erro:
+ *                   type: string
+ *                   example: "pedidoInexistente"
+ *       '500':
+ *         description: Erro interno do servidor.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 erro:
+ *                   type: string
+ *                   example: "erroServidor"
+ */
 router.delete('/:idPedido', async (req, res) => {
     const idPedido = req.params.idPedido;
     if (!validarIdPedido(idPedido)) {
