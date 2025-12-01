@@ -36,7 +36,7 @@ function gerarPedidosExemplo(quantidade) {
     for (let i = 0; i < quantidade; i++) {
         const pedido = {
             idPedido: String(i),
-            valorTotal: 1368,
+            valorTotal: 1368 + i,
             dataCriacao: new Date(
                 dataInicial.getTime() + UM_MIN_EM_MILISSEGUNDOS * i,
             ),
