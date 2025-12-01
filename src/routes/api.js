@@ -223,11 +223,18 @@ router.post('/', async (req, res) => {
         .send();
 });
 
+const valoresOrdemPedidos = Object.values(db.OrdemPedidos);
+
 router.get('/list', async (req, res) => {
-    // TODO: ordenar e paginar de acordo com query strings
+    // TODO: paginar de acordo com query strings
+    const ordemQuery = req.query.sort;
+    const ordem = valoresOrdemPedidos.includes(ordemQuery)
+        ? ordemQuery
+        : db.OrdemPedidos.DATA_DESC;
+
     let pedidos;
     try {
-        pedidos = await db.obterPedidos();
+        pedidos = await db.obterPedidos(ordem);
     } catch (erro) {
         console.error('erro ao buscar pedidos:', erro);
         return res.status(500).json({ erro: 'erro_servidor' });
