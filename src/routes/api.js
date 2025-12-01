@@ -246,7 +246,9 @@ router.post('/', async (req, res) => {
 
     // rejeitar pedidos repetidos (ou seja, de mesmo ID)
     if (await db.pedidoExiste(pedido.idPedido)) {
-        return res.status(400).json({ erro: 'pedidoJaExiste', id: idPedido });
+        return res
+            .status(400)
+            .json({ erro: 'pedidoJaExiste', id: pedido.idPedido });
     }
 
     try {
