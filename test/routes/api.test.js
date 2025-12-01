@@ -83,7 +83,7 @@ describe('testes da API', () => {
                 .send(pedidoSemEsteCampo)
                 .expect(400);
             const erro = resposta.body;
-            assert.equal(erro.erro, 'campo_ausente');
+            assert.equal(erro.erro, 'campoAusente');
             assert.equal(
                 erro.campo,
                 campo,
@@ -113,7 +113,7 @@ describe('testes da API', () => {
                 .send(pedidoComEsteCampoInvalido)
                 .expect(400);
             const erro = resposta.body;
-            assert.equal(erro.erro, 'campo_invalido');
+            assert.equal(erro.erro, 'campoInvalido');
             assert.equal(
                 erro.campo,
                 campo,
@@ -339,7 +339,7 @@ describe('testes da API', () => {
             .get(`/order/v12345678vdb`)
             .expect(404);
         const resposta = resultado.body;
-        assert.equal(resposta.erro, 'pedido_inexistente');
+        assert.equal(resposta.erro, 'pedidoInexistente');
     });
 
     test('se PUT em /order/ID_PEDIDO atualiza o pedido e seus itens', async () => {
@@ -455,7 +455,7 @@ describe('testes da API', () => {
             })
             .expect(404);
         const resposta = resultado.body;
-        assert.equal(resposta.erro, 'pedido_inexistente');
+        assert.equal(resposta.erro, 'pedidoInexistente');
     });
 
     test('se PUT em /order/ID_PEDIDO sem passar os campos necessários retorna os erros apropriados', async () => {
@@ -514,7 +514,7 @@ describe('testes da API', () => {
                 .send(atualizacaoSemEsteCampo)
                 .expect(400);
             const erro = resposta.body;
-            assert.equal(erro.erro, 'campo_ausente');
+            assert.equal(erro.erro, 'campoAusente');
             assert.equal(
                 erro.campo,
                 campo,
@@ -587,7 +587,7 @@ describe('testes da API', () => {
                 .send(atualizacaoComEsteCampoInvalido)
                 .expect(400);
             const erro = resposta.body;
-            assert.equal(erro.erro, 'campo_invalido');
+            assert.equal(erro.erro, 'campoInvalido');
             assert.equal(
                 erro.campo,
                 campo,
@@ -644,6 +644,6 @@ describe('testes da API', () => {
             .delete(`/order/v12345678vdb`)
             .expect(404);
         const resposta = resultado.body;
-        assert.equal(resposta.erro, 'pedido_inexistente');
+        assert.equal(resposta.erro, 'pedidoInexistente');
     });
 });

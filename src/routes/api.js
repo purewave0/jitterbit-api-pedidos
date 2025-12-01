@@ -171,8 +171,7 @@ function mapearAtualizacaoPedidoAPI(atualizacaoPedidoAPI) {
 
 router.post('/', async (req, res) => {
     if (!req.body) {
-        // TODO: renomear pra json_ausente
-        return res.status(400).json({ erro: 'json_ausente' });
+        return res.status(400).json({ erro: 'jsonAusente' });
     }
 
     let pedido;
@@ -180,23 +179,22 @@ router.post('/', async (req, res) => {
         pedido = mapearPedidoAPI(req.body);
     } catch (erro) {
         if (erro instanceof ErroCampoAusente) {
-            // TODO: renomear para campoAusente?
             return res
                 .status(400)
-                .json({ erro: 'campo_ausente', campo: erro.campo });
+                .json({ erro: 'campoAusente', campo: erro.campo });
         } else if (erro instanceof ErroCampoInvalido) {
             return res
                 .status(400)
-                .json({ erro: 'campo_invalido', campo: erro.campo });
+                .json({ erro: 'campoInvalido', campo: erro.campo });
         } else {
             console.error('erro ao mapear pedido', erro);
-            return res.status(400).json({ erro: 'pedido_invalido' });
+            return res.status(400).json({ erro: 'pedidoInvalido' });
         }
     }
 
     // rejeitar pedidos repetidos (ou seja, de mesmo ID)
     if (await db.pedidoExiste(pedido.idPedido)) {
-        return res.status(400).json({ erro: 'pedido_ja_existe', id: idPedido });
+        return res.status(400).json({ erro: 'pedidoJaExiste', id: idPedido });
     }
 
     try {
@@ -210,7 +208,7 @@ router.post('/', async (req, res) => {
         console.error('erro ao criar pedido:', erro);
         /* pra evitar vazar informações, não vamos expor ao usuário o tipo
            e motivo específicos do Error */
-        return res.status(500).json({ erro: 'erro_servidor' });
+        return res.status(500).json({ erro: 'erroServidor' });
     }
 
     // TODO: além de definir o Location, retornar também o pedido recém-criado em JSON?
@@ -237,7 +235,7 @@ router.get('/list', async (req, res) => {
         pedidos = await db.obterPedidos(ordem);
     } catch (erro) {
         console.error('erro ao buscar pedidos:', erro);
-        return res.status(500).json({ erro: 'erro_servidor' });
+        return res.status(500).json({ erro: 'erroServidor' });
     }
 
     return res.json(pedidos);
@@ -247,12 +245,12 @@ router.get('/:idPedido', async (req, res) => {
     const idPedido = req.params.idPedido;
     if (!validarIdPedido(idPedido)) {
         // se não é válido, zero chances do pedido existir
-        return res.status(404).json({ erro: 'pedido_inexistente' });
+        return res.status(404).json({ erro: 'pedidoInexistente' });
     }
 
     const pedido = await db.obterPedidoPorId(idPedido);
     if (pedido === null) {
-        return res.status(404).json({ erro: 'pedido_inexistente' });
+        return res.status(404).json({ erro: 'pedidoInexistente' });
     }
 
     return res.status(200).json(pedido);
@@ -260,17 +258,17 @@ router.get('/:idPedido', async (req, res) => {
 
 router.put('/:idPedido', async (req, res) => {
     if (!req.body) {
-        return res.status(400).json({ erro: 'json_ausente' });
+        return res.status(400).json({ erro: 'jsonAusente' });
     }
 
     const idPedido = req.params.idPedido;
     if (!validarIdPedido(idPedido)) {
-        return res.status(404).json({ erro: 'pedido_inexistente' });
+        return res.status(404).json({ erro: 'pedidoInexistente' });
     }
 
     const existe = await db.pedidoExiste(idPedido);
     if (!existe) {
-        return res.status(404).json({ erro: 'pedido_inexistente' });
+        return res.status(404).json({ erro: 'pedidoInexistente' });
     }
 
     let atualizacaoPedido;
@@ -280,14 +278,14 @@ router.put('/:idPedido', async (req, res) => {
         if (erro instanceof ErroCampoAusente) {
             return res
                 .status(400)
-                .json({ erro: 'campo_ausente', campo: erro.campo });
+                .json({ erro: 'campoAusente', campo: erro.campo });
         } else if (erro instanceof ErroCampoInvalido) {
             return res
                 .status(400)
-                .json({ erro: 'campo_invalido', campo: erro.campo });
+                .json({ erro: 'campoInvalido', campo: erro.campo });
         } else {
             console.error('erro ao mapear atualização do pedido', erro);
-            return res.status(400).json({ erro: 'pedido_invalido' });
+            return res.status(400).json({ erro: 'pedidoInvalido' });
         }
     }
 
@@ -300,7 +298,7 @@ router.put('/:idPedido', async (req, res) => {
         );
     } catch (erro) {
         console.error('erro ao atualizar pedido', erro);
-        return res.status(500).json({ erro: 'erro_servidor' });
+        return res.status(500).json({ erro: 'erroServidor' });
     }
 
     return res.sendStatus(204);
@@ -309,18 +307,18 @@ router.put('/:idPedido', async (req, res) => {
 router.delete('/:idPedido', async (req, res) => {
     const idPedido = req.params.idPedido;
     if (!validarIdPedido(idPedido)) {
-        return res.status(404).json({ erro: 'pedido_inexistente' });
+        return res.status(404).json({ erro: 'pedidoInexistente' });
     }
 
     const existe = await db.pedidoExiste(idPedido);
     if (!existe) {
-        return res.status(404).json({ erro: 'pedido_inexistente' });
+        return res.status(404).json({ erro: 'pedidoInexistente' });
     }
 
     try {
         await db.deletarPedidoPorId(idPedido);
     } catch (erro) {
-        return res.status(500).json({ erro: 'erro_servidor' });
+        return res.status(500).json({ erro: 'erroServidor' });
     }
 
     return res.sendStatus(204);
