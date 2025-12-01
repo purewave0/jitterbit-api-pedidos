@@ -127,7 +127,7 @@ function mapearItensAPI(itensAPI) {
 }
 
 /**
- * Retornar `pedidoAPI` (originalmente no formato aceito pela API) mapeados para o
+ * Retornar `pedidoAPI` (originalmente no formato aceito pela API) mapeado para o
  * formato aceito pelo db.criarPedido.
  *
  * @throws ErroCampoAusente se algum campo obrigatório estiver ausente.
