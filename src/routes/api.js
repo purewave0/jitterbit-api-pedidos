@@ -3,6 +3,7 @@
 import express from 'express';
 
 import db from '../db/pedidos.js';
+import { ErroCampoAusente, ErroCampoInvalido } from './erros.js';
 
 const router = express.Router();
 
@@ -17,41 +18,89 @@ function validarIdPedido(idPedido) {
 }
 
 /**
- * Retornar uma resposta HTTP de erro devido a um campo do JSON recebido.
+ * Retornar `itensAPI` (originalmente no formato aceito pela API) mapeado para o
+ * formato aceito pelo parâmetro 'itens' do db.criarPedido e db.atualizarPedido.
  *
- * @param {express.Response} res - O objeto de resposta.
- * @param {string} tipoErro - Código descrevendo que erro ocorreu (campo ausente,
- *     inválido, etc)
- * @param {string} nomeCampo - Nome do campo que causou o erro.
- * @returns {express.Response}
+ * @throws ErroCampoAusente se algum campo obrigatório estiver ausente.
+ * @throws ErroCampoInvalido se algum campo estiver inválido.
  */
-function erroCampo(res, tipoErro, nomeCampo) {
-    return res.status(400).json({ erro: tipoErro, campo: nomeCampo });
+function mapearItensAPI(itensAPI) {
+    if (itensAPI === undefined) {
+        throw new ErroCampoAusente('items');
+    }
+
+    if (!Array.isArray(itensAPI)) {
+        throw new ErroCampoInvalido('items');
+    }
+
+    for (const [indice, item] of itensAPI.entries()) {
+        const idItemBruto = item.idItem;
+        if (idItemBruto === undefined) {
+            throw new ErroCampoAusente(`items[${indice}].idItem`);
+        }
+        // o idItem é recebido como String. validá-lo como número
+        const idItem = Number(idItemBruto);
+        if (!Number.isInteger(idItem) || idItem < 0) {
+            throw new ErroCampoInvalido(`items[${indice}].idItem`);
+        }
+
+        const quantidadeBruto = item.quantidadeItem;
+        if (quantidadeBruto === undefined) {
+            throw new ErroCampoAusente(`items[${indice}].quantidadeItem`);
+        }
+        const quantidade = Number(quantidadeBruto);
+        if (!Number.isInteger(quantidade) || quantidade < 1) {
+            throw new ErroCampoInvalido(`items[${indice}].quantidadeItem`);
+        }
+
+        const valorBruto = item.valorItem;
+        if (valorBruto === undefined) {
+            throw new ErroCampoAusente(`items[${indice}].valorItem`);
+        }
+        const valor = Number(valorBruto);
+        if (isNaN(valor) || valor <= 0) {
+            throw new ErroCampoInvalido(`items[${indice}].valorItem`);
+        }
+    }
+
+    const itens = itensAPI.map((item) => {
+        return {
+            idItem: item.idItem,
+            quantidade: item.quantidadeItem,
+            valor: item.valorItem,
+        };
+    });
+
+    return itens;
 }
 
-router.post('/', async (req, res) => {
-    if (!req.body) {
-        return res.status(400).json({ erro: 'json_faltando' });
-    }
-    const idPedidoBruto = req.body.numeroPedido;
+/**
+ * Retornar `pedidoAPI` (originalmente no formato aceito pela API) mapeados para o
+ * formato aceito pelo db.criarPedido.
+ *
+ * @throws ErroCampoAusente se algum campo obrigatório estiver ausente.
+ * @throws ErroCampoInvalido se algum campo estiver inválido.
+ */
+function mapearPedidoAPI(pedidoAPI) {
+    const idPedidoBruto = pedidoAPI.numeroPedido;
     if (idPedidoBruto === undefined) {
-        return erroCampo(res, 'campo_ausente', 'numeroPedido');
+        throw new ErroCampoAusente('numeroPedido');
     }
     const idPedido = String(idPedidoBruto);
     if (!validarIdPedido(idPedido)) {
-        return erroCampo(res, 'campo_invalido', 'numeroPedido');
+        throw new ErroCampoInvalido('numeroPedido');
     }
 
-    const valorTotalBruto = req.body.valorTotal;
+    const valorTotalBruto = pedidoAPI.valorTotal;
     if (valorTotalBruto === undefined) {
-        return erroCampo(res, 'campo_ausente', 'valorTotal');
+        throw new ErroCampoAusente('valorTotal');
     }
     const valorTotal = Number(valorTotalBruto);
     if (isNaN(valorTotal) || valorTotal < 0) {
-        return erroCampo(res, 'campo_invalido', 'valorTotal');
+        throw new ErroCampoInvalido('valorTotal');
     }
 
-    let dataCriacaoBruta = req.body.dataCriacao;
+    const dataCriacaoBruta = pedidoAPI.dataCriacao;
     let dataCriacao;
     if (dataCriacaoBruta === undefined) {
         // por conveniência, se a dataCriacao estiver ausente, presumimos que seja
@@ -65,79 +114,98 @@ router.post('/', async (req, res) => {
         dataCriacao = new Date(dataCriacaoBruta);
         const enviouDataValida = !isNaN(dataCriacao);
         if (!enviouDataValida) {
-            return erroCampo(res, 'campo_invalido', 'dataCriacao');
+            throw new ErroCampoInvalido('dataCriacao');
         }
     }
 
-    const itensBruto = req.body.items;
-    if (itensBruto === undefined) {
-        return erroCampo(res, 'campo_ausente', 'items');
-    }
-    // TODO: extrair para uma função de validar itens de pedido?
-    if (!Array.isArray(itensBruto)) {
-        return erroCampo(res, 'campo_invalido', 'items');
-    }
-    for (const [indice, item] of itensBruto.entries()) {
-        const idItemBruto = item.idItem;
-        if (idItemBruto === undefined) {
-            return erroCampo(res, 'campo_ausente', `items[${indice}].idItem`);
-        }
-        // o idItem é recebido como String. validá-lo como número
-        const idItem = Number(idItemBruto);
-        if (!Number.isInteger(idItem) || idItem < 0) {
-            return erroCampo(res, 'campo_invalido', `items[${indice}].idItem`);
-        }
+    const itensBruto = pedidoAPI.items;
+    const itens = mapearItensAPI(itensBruto);
 
-        const quantidadeBruto = item.quantidadeItem;
-        if (quantidadeBruto === undefined) {
-            return erroCampo(
-                res,
-                'campo_ausente',
-                `items[${indice}].quantidadeItem`,
-            );
-        }
-        const quantidade = Number(quantidadeBruto);
-        if (!Number.isInteger(quantidade) || quantidade < 1) {
-            return erroCampo(
-                res,
-                'campo_invalido',
-                `items[${indice}].quantidadeItem`,
-            );
-        }
+    return {
+        idPedido,
+        valorTotal,
+        dataCriacao,
+        itens,
+    };
+}
 
-        const valorBruto = item.valorItem;
-        if (valorBruto === undefined) {
-            return erroCampo(
-                res,
-                'campo_ausente',
-                `items[${indice}].valorItem`,
-            );
-        }
-        const valor = Number(valorBruto);
-        if (isNaN(valor) || valor <= 0) {
-            return erroCampo(
-                res,
-                'campo_invalido',
-                `items[${indice}].valorItem`,
-            );
-        }
+/**
+ * Retornar `atualizacaoPedidoAPI` (originalmente no formato aceito pela API) mapeado
+ * para o formato aceito pelo db.atualizarPedido.
+ *
+ * @throws ErroCampoAusente se algum campo obrigatório estiver ausente.
+ * @throws ErroCampoInvalido se algum campo estiver inválido.
+ */
+function mapearAtualizacaoPedidoAPI(atualizacaoPedidoAPI) {
+    const valorTotalBruto = atualizacaoPedidoAPI.valorTotal;
+    if (valorTotalBruto === undefined) {
+        throw new ErroCampoAusente('valorTotal');
+    }
+    const valorTotal = Number(valorTotalBruto);
+    if (isNaN(valorTotal) || valorTotal < 0) {
+        throw new ErroCampoInvalido('valorTotal');
     }
 
-    const itens = itensBruto.map((item) => {
-        return {
-            idItem: item.idItem,
-            quantidade: item.quantidadeItem,
-            valor: item.valorItem,
-        };
-    });
+    const dataCriacaoBruta = atualizacaoPedidoAPI.dataCriacao;
+    if (dataCriacaoBruta === undefined) {
+        // ao atualizar o pedido, todos os campos modificáveis são obrigatórios.
+        // a dataCriacao é modificável, então aqui ela é obrigatória (diferentemente
+        // da criação de pedidos, onde ela é opcional)
+        throw new ErroCampoAusente('dataCriacao');
+    }
+    const dataCriacao = new Date(dataCriacaoBruta);
+    const enviouDataValida = !isNaN(dataCriacao);
+    if (!enviouDataValida) {
+        throw new ErroCampoInvalido('dataCriacao');
+    }
+
+    const itensBruto = atualizacaoPedidoAPI.items;
+    const itens = mapearItensAPI(itensBruto);
+
+    return {
+        valorTotal,
+        dataCriacao,
+        itens,
+    };
+}
+
+router.post('/', async (req, res) => {
+    if (!req.body) {
+        // TODO: renomear pra json_ausente
+        return res.status(400).json({ erro: 'json_faltando' });
+    }
+
+    let pedido;
+    try {
+        pedido = mapearPedidoAPI(req.body);
+    } catch (erro) {
+        if (erro instanceof ErroCampoAusente) {
+            // TODO: renomear para campoAusente?
+            return res
+                .status(400)
+                .json({ erro: 'campo_ausente', campo: erro.campo });
+        } else if (erro instanceof ErroCampoInvalido) {
+            return res
+                .status(400)
+                .json({ erro: 'campo_invalido', campo: erro.campo });
+        } else {
+            console.error('erro ao mapear pedido', erro);
+            return res.status(400).json({ erro: 'pedido_invalido' });
+        }
+    }
 
     // rejeitar pedidos repetidos (ou seja, de mesmo ID)
-    if (await db.pedidoExiste(idPedido)) {
+    if (await db.pedidoExiste(pedido.idPedido)) {
         return res.status(400).json({ erro: 'pedido_ja_existe', id: idPedido });
     }
 
     try {
-        await db.criarPedido(idPedido, valorTotal, dataCriacao, itens);
+        await db.criarPedido(
+            pedido.idPedido,
+            pedido.valorTotal,
+            pedido.dataCriacao,
+            pedido.itens,
+        );
     } catch (erro) {
         console.error('erro ao criar pedido:', erro);
         /* pra evitar vazar informações, não vamos expor ao usuário o tipo
@@ -150,7 +218,7 @@ router.post('/', async (req, res) => {
     // um ID podem ter caracteres como a barra '/'. como ele vai aparecer na URL,
     // codificá-lo para evitar problemas
     return res
-        .location(`/order/${encodeURIComponent(idPedido)}`)
+        .location(`/order/${encodeURIComponent(pedido.idPedido)}`)
         .status(201)
         .send();
 });
@@ -198,91 +266,33 @@ router.put('/:idPedido', async (req, res) => {
         return res.status(404).json({ erro: 'pedido_inexistente' });
     }
 
-    const valorTotalBruto = req.body.valorTotal;
-    if (valorTotalBruto === undefined) {
-        return erroCampo(res, 'campo_ausente', 'valorTotal');
-    }
-    const valorTotal = Number(valorTotalBruto);
-    if (isNaN(valorTotal)) {
-        return erroCampo(res, 'campo_invalido', 'valorTotal');
-    }
-
-    const dataCriacaoBruta = req.body.dataCriacao;
-    if (dataCriacaoBruta === undefined) {
-        // ao atualizar o pedido, todos os campos modificáveis são obrigatórios.
-        // a dataCriacao é modificável, então aqui ela é obrigatória (diferentemente
-        // da criação de pedidos, onde ela é opcional)
-        return erroCampo(res, 'campo_ausente', 'dataCriacao');
-    }
-    const dataCriacao = new Date(dataCriacaoBruta);
-    const enviouDataValida = !isNaN(dataCriacao);
-    if (!enviouDataValida) {
-        return erroCampo(res, 'campo_invalido', 'dataCriacao');
-    }
-
-    const itensBruto = req.body.items;
-    if (itensBruto === undefined) {
-        return erroCampo(res, 'campo_ausente', 'items');
-    }
-    if (!Array.isArray(itensBruto)) {
-        return erroCampo(res, 'campo_invalido', 'items');
-    }
-    for (const [indice, item] of itensBruto.entries()) {
-        const idItemBruto = item.idItem;
-        if (idItemBruto === undefined) {
-            return erroCampo(res, 'campo_ausente', `items[${indice}].idItem`);
-        }
-        const idItem = Number(idItemBruto);
-        if (!Number.isInteger(idItem) || idItem < 0) {
-            return erroCampo(res, 'campo_invalido', `items[${indice}].idItem`);
-        }
-
-        const quantidadeBruto = item.quantidadeItem;
-        if (quantidadeBruto === undefined) {
-            return erroCampo(
-                res,
-                'campo_ausente',
-                `items[${indice}].quantidadeItem`,
-            );
-        }
-        const quantidade = Number(quantidadeBruto);
-        if (!Number.isInteger(quantidade) || quantidade < 1) {
-            return erroCampo(
-                res,
-                'campo_invalido',
-                `items[${indice}].quantidadeItem`,
-            );
-        }
-
-        const valorBruto = item.valorItem;
-        if (valorBruto === undefined) {
-            return erroCampo(
-                res,
-                'campo_ausente',
-                `items[${indice}].valorItem`,
-            );
-        }
-        const valor = Number(valorBruto);
-        if (isNaN(valor) || valor <= 0) {
-            return erroCampo(
-                res,
-                'campo_invalido',
-                `items[${indice}].valorItem`,
-            );
+    let atualizacaoPedido;
+    try {
+        atualizacaoPedido = mapearAtualizacaoPedidoAPI(req.body);
+    } catch (erro) {
+        if (erro instanceof ErroCampoAusente) {
+            return res
+                .status(400)
+                .json({ erro: 'campo_ausente', campo: erro.campo });
+        } else if (erro instanceof ErroCampoInvalido) {
+            return res
+                .status(400)
+                .json({ erro: 'campo_invalido', campo: erro.campo });
+        } else {
+            console.error('erro ao mapear atualização do pedido', erro);
+            return res.status(400).json({ erro: 'pedido_invalido' });
         }
     }
-
-    const itens = itensBruto.map((item) => {
-        return {
-            idItem: item.idItem,
-            quantidade: item.quantidadeItem,
-            valor: item.valorItem,
-        };
-    });
 
     try {
-        await db.atualizarPedidoPorId(idPedido, valorTotal, dataCriacao, itens);
+        await db.atualizarPedidoPorId(
+            idPedido,
+            atualizacaoPedido.valorTotal,
+            atualizacaoPedido.dataCriacao,
+            atualizacaoPedido.itens,
+        );
     } catch (erro) {
+        console.error('erro ao atualizar pedido', erro);
         return res.status(500).json({ erro: 'erro_servidor' });
     }
 
