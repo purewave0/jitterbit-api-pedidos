@@ -179,6 +179,110 @@ router.get('/:idPedido', async (req, res) => {
     return res.status(200).json(pedido);
 });
 
+router.put('/:idPedido', async (req, res) => {
+    if (!req.body) {
+        return res.status(400).json({ erro: 'json_faltando' });
+    }
+
+    const idPedido = req.params.idPedido;
+    if (!validarIdPedido(idPedido)) {
+        return res.status(404).json({ erro: 'pedido_inexistente' });
+    }
+
+    const existe = await db.pedidoExiste(idPedido);
+    if (!existe) {
+        return res.status(404).json({ erro: 'pedido_inexistente' });
+    }
+
+    const valorTotalBruto = req.body.valorTotal;
+    if (valorTotalBruto === undefined) {
+        return erroCampo(res, 'campo_faltando', 'valorTotal');
+    }
+    const valorTotal = Number(valorTotalBruto);
+    if (isNaN(valorTotal)) {
+        return erroCampo(res, 'campo_invalido', 'valorTotal');
+    }
+
+    // TODO: permitir modificar a data de criação também
+    //const dataCriacaoBruta = req.body.dataCriacao;
+    //if (dataCriacaoBruta === undefined) {
+    //    return erroCampo(res, 'campo_faltando', 'dataCriacao');
+    //}
+    //const dataCriacao = new Date(dataCriacaoBruta);
+    //const enviouDataValida = !isNaN(dataCriacao);
+    //if (!enviouDataValida) {
+    //    return erroCampo(res, 'campo_invalido', 'dataCriacao');
+    //}
+
+    const itensBruto = req.body.items;
+    if (itensBruto === undefined) {
+        return erroCampo(res, 'campo_faltando', 'items');
+    }
+    if (!Array.isArray(itensBruto)) {
+        return erroCampo(res, 'campo_invalido', 'items');
+    }
+    for (const [indice, item] of itensBruto.entries()) {
+        const idItemBruto = item.idItem;
+        if (idItemBruto === undefined) {
+            return erroCampo(res, 'campo_faltando', `items[${indice}].idItem`);
+        }
+        const idItem = Number(idItemBruto);
+        if (!Number.isInteger(idItem) || idItem < 0) {
+            return erroCampo(res, 'campo_invalido', `items[${indice}].idItem`);
+        }
+
+        const quantidadeBruto = item.quantidadeItem;
+        if (quantidadeBruto === undefined) {
+            return erroCampo(
+                res,
+                'campo_faltando',
+                `items[${indice}].quantidadeItem`,
+            );
+        }
+        const quantidade = Number(quantidadeBruto);
+        if (!Number.isInteger(quantidade) || quantidade < 1) {
+            return erroCampo(
+                res,
+                'campo_invalido',
+                `items[${indice}].quantidadeItem`,
+            );
+        }
+
+        const valorBruto = item.valorItem;
+        if (valorBruto === undefined) {
+            return erroCampo(
+                res,
+                'campo_faltando',
+                `items[${indice}].valorItem`,
+            );
+        }
+        const valor = Number(valorBruto);
+        if (isNaN(valor) || valor <= 0) {
+            return erroCampo(
+                res,
+                'campo_invalido',
+                `items[${indice}].valorItem`,
+            );
+        }
+    }
+
+    const itens = itensBruto.map((item) => {
+        return {
+            idItem: item.idItem,
+            quantidade: item.quantidadeItem,
+            valor: item.valorItem,
+        };
+    });
+
+    try {
+        await db.atualizarPedidoPorId(idPedido, valorTotal, itens);
+    } catch (erro) {
+        return res.status(500).json({ erro: 'erro_servidor' });
+    }
+
+    return res.sendStatus(204);
+});
+
 router.delete('/:idPedido', async (req, res) => {
     const idPedido = req.params.idPedido;
     if (!validarIdPedido(idPedido)) {
