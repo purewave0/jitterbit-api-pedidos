@@ -20,7 +20,7 @@
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
-    "test": "NODE_ENV=test node --test --test-global-setup=test/setup.mjs --test-concurrency=1"
+    "test": "NODE_ENV=test node --test --test-global-setup=test/setup.js --test-concurrency=1"
   },
   "dependencies": {
     "dotenv": "^17.2.3",

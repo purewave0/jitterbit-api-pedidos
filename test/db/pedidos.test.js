@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 
 import pool from '../../src/db/pool.js';
 import db from '../../src/db/pedidos.js';
-import fixtures from './fixtures.mjs';
+import fixtures from './fixtures.js';
 
 const { pedidoExemplo, pedidosExemplo } = fixtures;
 

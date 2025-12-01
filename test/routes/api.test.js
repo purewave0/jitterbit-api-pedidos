@@ -6,7 +6,7 @@ import request from 'supertest';
 
 import pool from '../../src/db/pool.js';
 import app from '../../src/app.js';
-import fixtures from './fixtures.mjs';
+import fixtures from './fixtures.js';
 
 const { pedidoExemploAPI, pedidosExemploAPI } = fixtures;
 
