@@ -291,6 +291,40 @@ router.get('/list', async (req, res) => {
     return res.json(pedidos);
 });
 
+/**
+ * @openapi
+ * /order/{idPedido}:
+ *   get:
+ *     summary: Obtém um pedido pelo ID.
+ *     description: Retorna um pedido.
+ *     tags:
+ *       - Pedidos
+ *     parameters:
+ *       - in: path
+ *         name: idPedido
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID textual do pedido.
+ *         example: "v10089016vdb-01"
+ *     responses:
+ *       '200':
+ *         description: Pedido encontrado.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Pedido'
+ *       '404':
+ *         description: Pedido não encontrado.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 erro:
+ *                   type: string
+ *                   example: "pedidoInexistente"
+ */
 router.get('/:idPedido', async (req, res) => {
     const idPedido = req.params.idPedido;
     if (!validarIdPedido(idPedido)) {
