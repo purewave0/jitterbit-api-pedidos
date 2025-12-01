@@ -207,16 +207,18 @@ router.put('/:idPedido', async (req, res) => {
         return erroCampo(res, 'campo_invalido', 'valorTotal');
     }
 
-    // TODO: permitir modificar a data de criação também
-    //const dataCriacaoBruta = req.body.dataCriacao;
-    //if (dataCriacaoBruta === undefined) {
-    //    return erroCampo(res, 'campo_faltando', 'dataCriacao');
-    //}
-    //const dataCriacao = new Date(dataCriacaoBruta);
-    //const enviouDataValida = !isNaN(dataCriacao);
-    //if (!enviouDataValida) {
-    //    return erroCampo(res, 'campo_invalido', 'dataCriacao');
-    //}
+    const dataCriacaoBruta = req.body.dataCriacao;
+    if (dataCriacaoBruta === undefined) {
+        // ao atualizar o pedido, todos os campos modificáveis são obrigatórios.
+        // a dataCriacao é modificável, então aqui ela é obrigatória (diferentemente
+        // da criação de pedidos, onde ela é opcional)
+        return erroCampo(res, 'campo_faltando', 'dataCriacao');
+    }
+    const dataCriacao = new Date(dataCriacaoBruta);
+    const enviouDataValida = !isNaN(dataCriacao);
+    if (!enviouDataValida) {
+        return erroCampo(res, 'campo_invalido', 'dataCriacao');
+    }
 
     const itensBruto = req.body.items;
     if (itensBruto === undefined) {
@@ -279,7 +281,7 @@ router.put('/:idPedido', async (req, res) => {
     });
 
     try {
-        await db.atualizarPedidoPorId(idPedido, valorTotal, itens);
+        await db.atualizarPedidoPorId(idPedido, valorTotal, dataCriacao, itens);
     } catch (erro) {
         return res.status(500).json({ erro: 'erro_servidor' });
     }

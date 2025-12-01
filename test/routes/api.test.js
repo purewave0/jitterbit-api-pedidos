@@ -268,6 +268,7 @@ describe('testes da API', () => {
             );
         }
 
+        const novaDataCriacao = '2025-02-03T01:02:03.7654321+00:00';
         const novoValorTotal = 555;
         const novosItens = [
             {
@@ -284,7 +285,11 @@ describe('testes da API', () => {
 
         await request(app)
             .put(`/order/${pedidoExemploAPI.numeroPedido}`)
-            .send({ valorTotal: novoValorTotal, items: novosItens })
+            .send({
+                dataCriacao: novaDataCriacao,
+                valorTotal: novoValorTotal,
+                items: novosItens,
+            })
             .expect(204);
 
         // agora, obter os dados armazenados para compará-los
@@ -294,6 +299,11 @@ describe('testes da API', () => {
             [pedidoExemploAPI.numeroPedido],
         );
         const pedidoRetornado = resultadoPedido.rows[0];
+        assert.equal(
+            pedidoRetornado.creationdate.getTime(),
+            new Date(novaDataCriacao).getTime(),
+            'deve ter atualizado a data de criação',
+        );
         assert.equal(
             pedidoRetornado.value,
             novoValorTotal,
@@ -323,6 +333,7 @@ describe('testes da API', () => {
     });
 
     test('se PUT em /order/ID_PEDIDO com um ID inexistente retorna HTTP 404 + erro', async () => {
+        const novaDataCriacao = '2025-02-03T01:02:03.7654321+00:00';
         const novoValorTotal = 555;
         const novosItens = [
             {
@@ -339,7 +350,11 @@ describe('testes da API', () => {
 
         const resultado = await request(app)
             .put(`/order/${pedidoExemploAPI.numeroPedido}`)
-            .send({ valorTotal: novoValorTotal, items: novosItens })
+            .send({
+                dataCriacao: novaDataCriacao,
+                valorTotal: novoValorTotal,
+                items: novosItens,
+            })
             .expect(404);
         const resposta = resultado.body;
         assert.equal(resposta.erro, 'pedido_inexistente');
@@ -369,6 +384,7 @@ describe('testes da API', () => {
             );
         }
 
+        const novaDataCriacao = '2025-02-03T01:02:03.7654321+00:00';
         const novoValorTotal = 555;
         const novosItens = [
             {
@@ -385,6 +401,7 @@ describe('testes da API', () => {
 
         const camposObrigatorios = ['valorTotal', 'items'];
         const atualizacaoExemplo = {
+            dataCriacao: novaDataCriacao,
             valorTotal: novoValorTotal,
             items: novosItens,
         };
@@ -432,6 +449,7 @@ describe('testes da API', () => {
             );
         }
 
+        const novaDataCriacao = '2025-02-03T01:02:03.7654321+00:00';
         const novoValorTotal = 555;
         const novosItens = [
             {
@@ -447,11 +465,13 @@ describe('testes da API', () => {
         ];
 
         const atualizacaoExemplo = {
+            dataCriacao: novaDataCriacao,
             valorTotal: novoValorTotal,
             items: novosItens,
         };
 
         const campoParaValorInvalido = {
+            dataCriacao: 'abc', // só aceitaria o que o Date() aceitaria
             valorTotal: 'abc', // só aceitaria número igual ou maior que 0
             items: 123, // só aceitaria array, opcionalmente com itens
         };

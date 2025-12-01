@@ -246,6 +246,7 @@ describe('testes dos pedidos no banco de dados', () => {
             );
         }
 
+        const novaDataCriacao = '2025-02-03T01:02:03.7654321+00:00';
         const novoValorTotal = 555;
         const novosItens = [
             {
@@ -263,6 +264,7 @@ describe('testes dos pedidos no banco de dados', () => {
         await db.atualizarPedidoPorId(
             pedidoExemplo.idPedido,
             novoValorTotal,
+            novaDataCriacao,
             novosItens,
         );
 

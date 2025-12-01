@@ -178,6 +178,7 @@ async function pedidoExiste(idPedido) {
  *
  * @param {string} idPedido - ID textual do pedido a ser atualizado.
  * @param {number} valorTotal - Novo valor total do pedido.
+ * @param {Date} dataCriacao - Nova data de criação.
  * @param {Array<Object>} itens - Nova lista de itens do pedido.
  *
  * Cada item deve ser um objeto contendo os seguintes campos:
@@ -188,12 +189,15 @@ async function pedidoExiste(idPedido) {
  * @returns {Promise<void>}
  * @throws Lança erro e dá ROLLBACK caso a transação falhe.
  */
-async function atualizarPedidoPorId(idPedido, valorTotal, itens) {
+async function atualizarPedidoPorId(idPedido, valorTotal, dataCriacao, itens) {
     const client = await pool.connect();
     try {
         await client.query('BEGIN');
 
-        await client.query('UPDATE "Order" SET value=$1', [valorTotal]);
+        await client.query('UPDATE "Order" SET value=$1, creationDate=$2', [
+            valorTotal,
+            dataCriacao,
+        ]);
 
         // deletar os itens deste pedido...
         await client.query('DELETE FROM "Items" where orderId=$1', [idPedido]);
