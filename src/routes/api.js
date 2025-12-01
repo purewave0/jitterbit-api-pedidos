@@ -47,7 +47,7 @@ router.post('/', async (req, res) => {
         return erroCampo(res, 'campo_faltando', 'valorTotal');
     }
     const valorTotal = Number(valorTotalBruto);
-    if (isNaN(valorTotal)) {
+    if (isNaN(valorTotal) || valorTotal < 0) {
         return erroCampo(res, 'campo_invalido', 'valorTotal');
     }
 
