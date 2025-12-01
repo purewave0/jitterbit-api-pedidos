@@ -214,7 +214,7 @@ describe('testes da API', () => {
             const pedidoRetornado = retornadosDataDecrescente[i];
             const pedidoEsperado = esperadosDataDecrescente[i];
 
-            // basta testar a data, já que é a chave de ordenação
+            // basta testar o valor, já que é a chave de ordenação
             assert.equal(pedidoRetornado.value, pedidoEsperado.valorTotal);
         }
 
