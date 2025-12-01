@@ -38,6 +38,11 @@ const opcoes = {
 const specs = swaggerJsdoc(opcoes);
 app.use('/docs', swaggerUi.serve, swaggerUi.setup(specs));
 
+// fazer a documentação servir de página inicial
+app.get('/', (req, res) => {
+    return res.redirect('/docs');
+});
+
 // -- rotas API --
 app.use('/order', rotasApi);
 
