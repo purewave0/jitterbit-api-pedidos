@@ -249,16 +249,49 @@ async function deletarPedidoPorId(idPedido) {
     }
 }
 
-// TODO: versão paginada
 /**
- * Retornar todos os pedidos, do mais recente ao mais antigo.
+ * Como ordenar o resultado ao obter vários pedidos.
+ */
+const OrdemPedidos = {
+    /** Do mais recente ao mais antigo. */
+    DATA_DESC: 'date-desc',
+    /** Do mais antigo ao mais recente. */
+    DATA_ASC: 'date-asc',
+    /** Do mais caro ao mais barato. */
+    VALOR_DESC: 'valor-desc',
+    /** Do mais barato ao mais caro. */
+    VALOR_ASC: 'valor-asc',
+};
+
+/**
+ * Retornar todos os pedidos de acordo com a ordem fornecida.
  *
- * @returns {Promise<array[Pedido]>} Todos os pedidos.
+ * @param {string} [ordem=OrdemPedidos.DATA_DESC] - A ordem para classificar os pedidos.
+ *     Deve ser um dos valores de OrdemPedidos.
+ * @returns {Promise<array[Pedido]>} Todos os pedidos ordenados.
  * @throws Lança erro caso a busca falhe.
  */
-async function obterPedidos() {
+async function obterPedidos(ordem = OrdemPedidos.DATA_DESC) {
+    let ordenacaoSQL;
+
+    switch (ordem) {
+        case OrdemPedidos.VALOR_DESC:
+            ordenacaoSQL = 'value DESC';
+            break;
+        case OrdemPedidos.VALOR_ASC:
+            ordenacaoSQL = 'value ASC';
+            break;
+        case OrdemPedidos.DATA_ASC:
+            ordenacaoSQL = 'creationDate ASC';
+            break;
+        case OrdemPedidos.DATA_DESC: // padrão
+        default:
+            ordenacaoSQL = 'creationDate DESC';
+            break;
+    }
+
     const resultadoPedidos = await pool.query(
-        `SELECT orderId, value, creationDate FROM "Order" ORDER BY creationDate DESC`,
+        `SELECT orderId, value, creationDate FROM "Order" ORDER BY ${ordenacaoSQL}`,
     );
     const pedidos = resultadoPedidos.rows;
 
@@ -296,4 +329,5 @@ export default {
     atualizarPedidoPorId,
     deletarPedidoPorId,
     obterPedidos,
+    OrdemPedidos,
 };
