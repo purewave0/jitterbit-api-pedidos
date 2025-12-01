@@ -190,6 +190,84 @@ describe('testes da API', () => {
         assert.equal(resposta.erro, 'pedido_inexistente');
     });
 
+    test('se PUT em /order/ID_PEDIDO atualiza o pedido e seus itens', async () => {
+        await pool.query(
+            `INSERT INTO "Order" (orderId, value, creationDate)
+            VALUES ($1, $2, $3)`,
+            [
+                pedidoExemploAPI.numeroPedido,
+                pedidoExemploAPI.valorTotal,
+                pedidoExemploAPI.dataCriacao,
+            ],
+        );
+
+        for (const item of pedidoExemploAPI.items) {
+            await pool.query(
+                `INSERT INTO "Items" (orderId, productId, quantity, price)
+                VALUES ($1, $2, $3, $4)`,
+                [
+                    pedidoExemploAPI.numeroPedido,
+                    item.idItem,
+                    item.quantidadeItem,
+                    item.valorItem,
+                ],
+            );
+        }
+
+        const novoValorTotal = 555;
+        const novosItens = [
+            {
+                idItem: '1000',
+                quantidadeItem: 500,
+                valorItem: 111,
+            },
+            {
+                idItem: '2',
+                quantidadeItem: 1,
+                valorItem: 444,
+            },
+        ];
+
+        await request(app)
+            .put(`/order/${pedidoExemploAPI.numeroPedido}`)
+            .send({ valorTotal: novoValorTotal, items: novosItens })
+            .expect(204);
+
+        // agora, obter os dados armazenados para compará-los
+
+        const resultadoPedido = await pool.query(
+            `SELECT orderId, value, creationDate FROM "Order" WHERE orderId=$1`,
+            [pedidoExemploAPI.numeroPedido],
+        );
+        const pedidoRetornado = resultadoPedido.rows[0];
+        assert.equal(
+            pedidoRetornado.value,
+            novoValorTotal,
+            'deve ter atualizado o valor total',
+        );
+
+        const resultadoItens = await pool.query(
+            `SELECT orderId, productId, quantity, price FROM "Items" WHERE orderId=$1`,
+            [pedidoExemploAPI.numeroPedido],
+        );
+        const itensRetornados = resultadoItens.rows;
+        assert.equal(
+            itensRetornados.length,
+            novosItens.length,
+            'deve ter a mesma quantidade de itens',
+        );
+
+        // cada item foi atualizado com valores corretos e na ordem correta?
+        for (let i = 0; i < novosItens.length; i++) {
+            const itemRetornado = itensRetornados[i];
+            const itemEsperado = novosItens[i];
+            assert.equal(itemRetornado.orderid, pedidoExemploAPI.numeroPedido);
+            assert.equal(itemRetornado.productid, Number(itemEsperado.idItem));
+            assert.equal(itemRetornado.quantity, itemEsperado.quantidadeItem);
+            assert.equal(itemRetornado.price, itemEsperado.valorItem);
+        }
+    });
+
     test('se DELETE em /order/ID_PEDIDO deleta o pedido e seus itens', async () => {
         await pool.query(
             `INSERT INTO "Order" (orderId, value, creationDate)
