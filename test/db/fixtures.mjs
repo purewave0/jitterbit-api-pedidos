@@ -1,4 +1,4 @@
-/** Pedidos-exemplo a serem utilizados para testar a API. */
+/** Pedidos-exemplo a serem utilizados para testar funções do banco de dados. */
 
 /** Pedido com 3 itens. */
 const pedidoExemplo = {

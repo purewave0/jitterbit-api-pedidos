@@ -1,4 +1,4 @@
-/** Endpoints da API para gerenciar pedidos. */
+/** Testagem dos endpoints da API. */
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';

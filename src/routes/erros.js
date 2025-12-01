@@ -1,3 +1,5 @@
+/** Erros que podem ser lançados ao processar campos JSON. */
+
 /**
  * Um campo obrigatório do JSON está ausente.
  * @param {string} campoAusente - O nome do campo que está ausente.

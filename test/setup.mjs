@@ -1,3 +1,5 @@
+/** Setup e teardown executados antes e depois de todos os testes. */
+
 import '../src/config/carregar-env.js';
 
 import pool from '../src/config/db.js';

@@ -1,4 +1,4 @@
-/** Endpoints da API para gerenciar pedidos. */
+/** Endpoints para gerenciar pedidos. */
 
 import express from 'express';
 

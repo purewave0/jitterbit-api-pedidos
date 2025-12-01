@@ -1,4 +1,4 @@
-/** Funções para criar, ler, alterar e deletar pedidos e seus itens. */
+/** Funções para criar, ler, atualizar e deletar pedidos e seus itens. */
 
 import pool from '../config/db.js';
 
