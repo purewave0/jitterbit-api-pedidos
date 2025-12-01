@@ -8,9 +8,9 @@ Implementei funcionalidades adicionais para aumentar a robustez e usabilidade da
 mantendo todos os requisitos mínimos e complementando o projeto sem invalidar a
 especificação original.
 
-- Testagem compreensiva das funções do banco de dados, verificando resultados,
+- Testes unitários para as funções do banco de dados, verificando resultados,
 persistência e ordem.
-- Testagem compreensiva dos endpoints da API, verificando resultados, persistência,
+- Testes de integração para endpoints da API, verificando resultados, persistência,
 ordem e erros.
 - Integração contínua via GitHub Actions. (TODO)
 - Permitir ordenar os pedidos retornados por data ou por valor, em ordem crescente ou
