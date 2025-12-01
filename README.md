@@ -62,6 +62,8 @@ A API estará disponível em `http://localhost:3000/order`.
 
 ### Documentação
 
+![Print da documentação](img/swagger-print.png)
+
 Com o projeto rodando, visite `http://localhost:3000/docs` para explorar a documentação
 dos endpoints.
 
