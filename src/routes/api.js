@@ -8,7 +8,7 @@ import { ErroCampoAusente, ErroCampoInvalido } from './erros.js';
 const router = express.Router();
 
 /**
- * @swagger
+ * @openapi
  * components:
  *  schemas:
  *    ItemPedido:
