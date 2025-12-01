@@ -182,6 +182,14 @@ describe('testes da API', () => {
         }
     });
 
+    test('se GET em /order/ID_PEDIDO com um ID inexistente retorna HTTP 404 + erro', async () => {
+        const resultado = await request(app)
+            .get(`/order/v12345678vdb`)
+            .expect(404);
+        const resposta = resultado.body;
+        assert.equal(resposta.erro, 'pedido_inexistente');
+    });
+
     test('se DELETE em /order/ID_PEDIDO deleta o pedido e seus itens', async () => {
         await pool.query(
             `INSERT INTO "Order" (orderId, value, creationDate)
