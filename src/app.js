@@ -1,5 +1,7 @@
 import './config/carregar-env.js'; // env tem que ser carregado antes de tudo
 import express from 'express';
+import swaggerJsdoc from 'swagger-jsdoc';
+import swaggerUi from 'swagger-ui-express';
 
 import db from './db/pedidos.js';
 import rotasApi from './routes/api.js';
@@ -14,6 +16,29 @@ try {
     process.exit(1);
 }
 
+const opcoes = {
+    definition: {
+        openapi: '3.1.1',
+        info: {
+            title: 'API de Pedidos · Desafio Jitterbit',
+            version: '1.0.0',
+            description:
+                'API em Node.js para gerenciar pedidos. Dispõe de operações de criação,'
+                + ' leitura, atualização e exclusão',
+            contact: {
+                name: 'Willian (pw0)',
+                url: 'https://github.com/purewave0/',
+            },
+        },
+        servers: [{ url: `http://localhost:${process.env.PORTA}` }],
+    },
+    apis: ['./src/routes/api.js'], // rotas documentadas
+};
+
+const specs = swaggerJsdoc(opcoes);
+app.use('/docs', swaggerUi.serve, swaggerUi.setup(specs));
+
+// -- rotas API --
 app.use('/order', rotasApi);
 
 export default app;
