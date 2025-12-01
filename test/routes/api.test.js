@@ -131,6 +131,57 @@ describe('testes da API', () => {
         }
     });
 
+    test('se GET em /order/ID_PEDIDO retorna o pedido no formato do desafio', async () => {
+        await pool.query(
+            `INSERT INTO "Order" (orderId, value, creationDate)
+        VALUES ($1, $2, $3)`,
+            [
+                pedidoExemploAPI.numeroPedido,
+                pedidoExemploAPI.valorTotal,
+                pedidoExemploAPI.dataCriacao,
+            ],
+        );
+
+        for (const item of pedidoExemploAPI.items) {
+            await pool.query(
+                `INSERT INTO "Items" (orderId, productId, quantity, price)
+                VALUES ($1, $2, $3, $4)`,
+                [
+                    pedidoExemploAPI.numeroPedido,
+                    item.idItem,
+                    item.quantidadeItem,
+                    item.valorItem,
+                ],
+            );
+        }
+
+        const resposta = await request(app)
+            .get(`/order/${pedidoExemploAPI.numeroPedido}`)
+            .expect(200);
+        const pedidoRetornado = resposta.body;
+
+        assert.equal(pedidoRetornado.orderId, pedidoExemploAPI.numeroPedido);
+        assert.equal(pedidoRetornado.value, pedidoExemploAPI.valorTotal);
+        assert.equal(
+            new Date(pedidoRetornado.creationDate).getTime(),
+            new Date(pedidoExemploAPI.dataCriacao).getTime(),
+        );
+        assert.equal(
+            pedidoRetornado.items.length,
+            pedidoExemploAPI.items.length,
+            'deve ter a mesma quantidade de itens',
+        );
+
+        // cada item do pedido foi retornado com valores corretos e na ordem correta?
+        for (let j = 0; j < pedidoExemploAPI.items.length; j++) {
+            const itemRetornado = pedidoRetornado.items[j];
+            const itemEsperado = pedidoExemploAPI.items[j];
+            assert.equal(itemRetornado.productId, Number(itemEsperado.idItem));
+            assert.equal(itemRetornado.quantity, itemEsperado.quantidadeItem);
+            assert.equal(itemRetornado.price, itemEsperado.valorItem);
+        }
+    });
+
     test('se DELETE em /order/ID_PEDIDO deleta o pedido e seus itens', async () => {
         await pool.query(
             `INSERT INTO "Order" (orderId, value, creationDate)
