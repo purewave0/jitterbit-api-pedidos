@@ -24,8 +24,8 @@ const opcoes = {
             title: 'API de Pedidos · Desafio Jitterbit',
             version: '1.0.0',
             description:
-                'API em Node.js para gerenciar pedidos. Dispõe de operações de criação,'
-                + ' leitura, atualização e exclusão',
+                'API em Node.js para gerenciar pedidos, permitindo criar, ler,'
+                + ' atualizar e excluir pedidos.',
             contact: {
                 name: 'Willian (pw0)',
                 url: 'https://github.com/purewave0/',
