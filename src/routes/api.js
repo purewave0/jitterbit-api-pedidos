@@ -172,7 +172,7 @@ function mapearAtualizacaoPedidoAPI(atualizacaoPedidoAPI) {
 router.post('/', async (req, res) => {
     if (!req.body) {
         // TODO: renomear pra json_ausente
-        return res.status(400).json({ erro: 'json_faltando' });
+        return res.status(400).json({ erro: 'json_ausente' });
     }
 
     let pedido;
@@ -260,7 +260,7 @@ router.get('/:idPedido', async (req, res) => {
 
 router.put('/:idPedido', async (req, res) => {
     if (!req.body) {
-        return res.status(400).json({ erro: 'json_faltando' });
+        return res.status(400).json({ erro: 'json_ausente' });
     }
 
     const idPedido = req.params.idPedido;
