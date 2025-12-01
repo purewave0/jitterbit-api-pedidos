@@ -51,18 +51,22 @@ router.post('/', async (req, res) => {
         return erroCampo(res, 'campo_invalido', 'valorTotal');
     }
 
-    const dataCriacaoBruta = req.body.dataCriacao;
+    let dataCriacaoBruta = req.body.dataCriacao;
+    let dataCriacao;
     if (dataCriacaoBruta === undefined) {
-        // TODO: se não fornecer data de criação, presumir Date.now()
-        return erroCampo(res, 'campo_faltando', 'dataCriacao');
-    }
-    // o exemplo usou uma data com milissegundos de 7 dígitos e com offset de fuso
-    // horário. embora dê para restringir as datas aceitas a *apenas* aquele formato,
-    // processá-las com o Date() é mais prático e mais amigável para os usuários
-    const dataCriacao = new Date(dataCriacaoBruta);
-    const enviouDataValida = !isNaN(dataCriacao);
-    if (!enviouDataValida) {
-        return erroCampo(res, 'campo_invalido', 'dataCriacao');
+        // por conveniência, se a dataCriacao estiver ausente, presumimos que seja
+        // a data de agora
+        dataCriacao = new Date();
+    } else {
+        // o exemplo usou uma data com milissegundos de 7 dígitos e com offset de fuso
+        // horário. embora dê para restringir as datas aceitas a *apenas* aquele
+        // formato, processá-las com o Date() é mais prático e mais amigável para os
+        // usuários
+        dataCriacao = new Date(dataCriacaoBruta);
+        const enviouDataValida = !isNaN(dataCriacao);
+        if (!enviouDataValida) {
+            return erroCampo(res, 'campo_invalido', 'dataCriacao');
+        }
     }
 
     const itensBruto = req.body.items;

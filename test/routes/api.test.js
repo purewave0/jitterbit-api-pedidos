@@ -71,12 +71,7 @@ describe('testes da API', () => {
     test('se POST em /order sem passar os campos necessários retorna os erros apropriados', async () => {
         // a ausência de qualquer um desses campos na requisição deve ocasionar um erro
         // indicando qual campo obrigatório está ausente
-        const camposObrigatorios = [
-            'numeroPedido',
-            'dataCriacao',
-            'valorTotal',
-            'items',
-        ];
+        const camposObrigatorios = ['numeroPedido', 'valorTotal', 'items'];
 
         // para cada campo obrigatório, vamos tentar criar um pedido sem ele
         for (const campo of camposObrigatorios) {
