@@ -413,6 +413,76 @@ describe('testes da API', () => {
         }
     });
 
+    test('se PUT em /order/ID_PEDIDO passando valores inválidos retorna os erros apropriados', async () => {
+        await pool.query(
+            `INSERT INTO "Order" (orderId, value, creationDate)
+            VALUES ($1, $2, $3)`,
+            [
+                pedidoExemploAPI.numeroPedido,
+                pedidoExemploAPI.valorTotal,
+                pedidoExemploAPI.dataCriacao,
+            ],
+        );
+
+        for (const item of pedidoExemploAPI.items) {
+            await pool.query(
+                `INSERT INTO "Items" (orderId, productId, quantity, price)
+                VALUES ($1, $2, $3, $4)`,
+                [
+                    pedidoExemploAPI.numeroPedido,
+                    item.idItem,
+                    item.quantidadeItem,
+                    item.valorItem,
+                ],
+            );
+        }
+
+        const novoValorTotal = 555;
+        const novosItens = [
+            {
+                idItem: '1000',
+                quantidadeItem: 500,
+                valorItem: 111,
+            },
+            {
+                idItem: '2',
+                quantidadeItem: 1,
+                valorItem: 444,
+            },
+        ];
+
+        const atualizacaoExemplo = {
+            valorTotal: novoValorTotal,
+            items: novosItens,
+        };
+
+        const campoParaValorInvalido = {
+            valorTotal: 'abc', // só aceitaria número igual ou maior que 0
+            items: 123, // só aceitaria array, opcionalmente com itens
+        };
+        const campos = Object.keys(campoParaValorInvalido);
+
+        // para cada campo, vamos tentar atualizar um pedido com tal campo inválido
+        for (const campo of campos) {
+            const atualizacaoComEsteCampoInvalido =
+                structuredClone(atualizacaoExemplo);
+            atualizacaoComEsteCampoInvalido[campo] =
+                campoParaValorInvalido[campo];
+
+            const resposta = await request(app)
+                .put(`/order/${pedidoExemploAPI.numeroPedido}`)
+                .send(atualizacaoComEsteCampoInvalido)
+                .expect(400);
+            const erro = resposta.body;
+            assert.equal(erro.erro, 'campo_invalido');
+            assert.equal(
+                erro.campo,
+                campo,
+                'o erro deve indicar esse campo como inválido',
+            );
+        }
+    });
+
     test('se DELETE em /order/ID_PEDIDO deleta o pedido e seus itens', async () => {
         await pool.query(
             `INSERT INTO "Order" (orderId, value, creationDate)
