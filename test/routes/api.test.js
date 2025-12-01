@@ -185,6 +185,55 @@ describe('testes da API', () => {
         }
     });
 
+    test('se GET em /order/list ordenado por data retorna todos os pedidos na ordem correta', async () => {
+        for (const pedido of pedidosExemploAPI) {
+            await pool.query(
+                `INSERT INTO "Order" (orderId, value, creationDate)
+                VALUES ($1, $2, $3)`,
+                [
+                    pedido.numeroPedido,
+                    pedido.valorTotal,
+                    new Date(pedido.dataCriacao),
+                ],
+            );
+        }
+
+        // -- decrescente --
+        // ordenar o exemplo para compararmos
+        const esperadosDataDecrescente = [...pedidosExemploAPI].sort(
+            (a, b) => new Date(b.dataCriacao) - new Date(a.dataCriacao),
+        );
+
+        const respostaDataDecrescente = await request(app)
+            .get('/order/list?sort=date-desc')
+            .expect(200);
+        const retornadosDataDecrescente = respostaDataDecrescente.body;
+
+        // os pedidos foram retornados na ordem correta?
+        for (let i = 0; i < esperadosDataDecrescente.length; i++) {
+            const pedidoRetornado = retornadosDataDecrescente[i];
+            const pedidoEsperado = esperadosDataDecrescente[i];
+
+            // basta testar a data, já que é a chave de ordenação
+            assert.equal(pedidoRetornado.value, pedidoEsperado.valorTotal);
+        }
+
+        // -- crescente --
+        const esperadosDataCrescente = esperadosDataDecrescente.reverse();
+
+        const respostaDataCrescente = await request(app)
+            .get('/order/list?sort=date-asc')
+            .expect(200);
+        const retornadosDataCrescente = respostaDataCrescente.body;
+
+        for (let i = 0; i < esperadosDataCrescente.length; i++) {
+            const pedidoRetornado = retornadosDataCrescente[i];
+            const pedidoEsperado = esperadosDataCrescente[i];
+
+            assert.equal(pedidoRetornado.value, pedidoEsperado.valorTotal);
+        }
+    });
+
     test('se GET em /order/list ordenado por valor retorna todos os pedidos na ordem correta', async () => {
         for (const pedido of pedidosExemploAPI) {
             await pool.query(
