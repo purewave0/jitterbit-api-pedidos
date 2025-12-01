@@ -260,7 +260,7 @@ describe('testes dos pedidos no banco de dados', () => {
             },
         ];
 
-        const pedido = await db.atualizarPedidoPorId(
+        await db.atualizarPedidoPorId(
             pedidoExemplo.idPedido,
             novoValorTotal,
             novosItens,
