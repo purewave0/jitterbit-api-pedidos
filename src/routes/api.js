@@ -211,8 +211,6 @@ router.post('/', async (req, res) => {
         return res.status(500).json({ erro: 'erroServidor' });
     }
 
-    // TODO: além de definir o Location, retornar também o pedido recém-criado em JSON?
-
     // um ID podem ter caracteres como a barra '/'. como ele vai aparecer na URL,
     // codificá-lo para evitar problemas
     return res
