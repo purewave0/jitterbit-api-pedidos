@@ -164,10 +164,24 @@ router.get('/list', async (req, res) => {
     return res.json(pedidos);
 });
 
-router.delete('/:idPedido', async (req, res) => {
+router.get('/:idPedido', async (req, res) => {
     const idPedido = req.params.idPedido;
     if (!validarIdPedido(idPedido)) {
         // se não é válido, zero chances do pedido existir
+        return res.status(404).json({ erro: 'pedido_inexistente' });
+    }
+
+    const pedido = await db.obterPedidoPorId(idPedido);
+    if (pedido === null) {
+        return res.status(404).json({ erro: 'pedido_inexistente' });
+    }
+
+    return res.status(200).json(pedido);
+});
+
+router.delete('/:idPedido', async (req, res) => {
+    const idPedido = req.params.idPedido;
+    if (!validarIdPedido(idPedido)) {
         return res.status(404).json({ erro: 'pedido_inexistente' });
     }
 
