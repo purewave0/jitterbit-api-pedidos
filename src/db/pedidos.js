@@ -1,6 +1,6 @@
 /** Funções para criar, ler, atualizar e deletar pedidos e seus itens. */
 
-import pool from '../config/db.js';
+import pool from './pool.js';
 
 /**
  * Criar as tabelas Order e Items caso não existam.

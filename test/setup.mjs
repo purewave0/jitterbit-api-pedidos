@@ -2,7 +2,7 @@
 
 import '../src/config/carregar-env.js';
 
-import pool from '../src/config/db.js';
+import pool from '../src/db/pool.js';
 import db from '../src/db/pedidos.js';
 
 /**

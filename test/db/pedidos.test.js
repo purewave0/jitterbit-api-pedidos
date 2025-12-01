@@ -3,7 +3,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
-import pool from '../../src/config/db.js';
+import pool from '../../src/db/pool.js';
 import db from '../../src/db/pedidos.js';
 import fixtures from './fixtures.mjs';
 
