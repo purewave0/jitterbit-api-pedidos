@@ -29,25 +29,25 @@ banco de dados criado.
 [Veja a página de downloads](https://www.postgresql.org/download/).
 
 1. Clone o repositório:
-   ```sh
-   git clone git@github.com:purewave0/jitterbit-api-pedidos.git
-   cd jitterbit-api-pedidos
-   ```
+    ```sh
+    git clone git@github.com:purewave0/jitterbit-api-pedidos.git
+    cd jitterbit-api-pedidos
+    ```
 
 2. Instale as dependências:
-   ```sh
-   npm install
-   ```
+    ```sh
+    npm install
+    ```
 
 3. Crie um arquivo `.env` na raiz do projeto com a seguinte configuração de exemplo:
-  ```properties
-  PORTA=3000
-  DB_HOST=localhost
-  DB_NAME=jitterbit
-  DB_PORT=5432
-  DB_USER=usuario
-  DB_PASSWORD=senha
-  ```
+    ```properties
+    PORTA=3000
+    DB_HOST=localhost
+    DB_NAME=jitterbit
+    DB_PORT=5432
+    DB_USER=usuario
+    DB_PASSWORD=senha
+    ```
 
   Altere valores conforme necessário.
 
@@ -70,20 +70,20 @@ dos endpoints.
 O projeto usa um arquivo de ambiente separado para executar os testes.
 
 1. Crie um arquivo `.env.test` na raiz do projeto com a seguinte configuração de exemplo:
-  ```properties
-  DB_HOST=localhost
-  DB_NAME=test_jitterbit
-  DB_PORT=5432
-  DB_USER=usuario
-  DB_PASSWORD=senha
-  ```
+    ```properties
+    DB_HOST=localhost
+    DB_NAME=test_jitterbit
+    DB_PORT=5432
+    DB_USER=usuario
+    DB_PASSWORD=senha
+    ```
 
-  Altere valores conforme necessário.
+    Altere valores conforme necessário.
     
 2. Execute os testes:
-  ```sh
-  npm test
-  ```
+    ```sh
+    npm test
+    ```
   
 ---
 
