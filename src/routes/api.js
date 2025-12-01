@@ -273,6 +273,47 @@ router.post('/', async (req, res) => {
 
 const valoresOrdemPedidos = Object.values(db.OrdemPedidos);
 
+/**
+ * @openapi
+ * /order/list:
+ *   get:
+ *     summary: Lista todos os pedidos.
+ *     description: Retorna uma lista de pedidos ordenada pelo parâmetro `sort`.
+ *     tags:
+ *       - Pedidos
+ *     parameters:
+ *       - in: query
+ *         name: sort
+ *         required: false
+ *         schema:
+ *           type: string
+ *           enum: [date-desc, date-asc, value-desc, value-asc]
+ *         description: "Ordem de retorno dos pedidos.
+ *           `date-desc` e `date-asc` ordenam por data de criação.
+ *           `value-desc` e `value-asc` ordenam por valor.
+ *           \n\n
+ *           Se otimida, será `date-desc`."
+ *         example: date-desc
+ *     responses:
+ *       '200':
+ *         description: Lista de pedidos.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 $ref: '#/components/schemas/Pedido'
+ *       '500':
+ *         description: Erro interno do servidor.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 erro:
+ *                   type: string
+ *                   example: "erroServidor"
+ */
 router.get('/list', async (req, res) => {
     // TODO: paginar de acordo com query strings
     const ordemQuery = req.query.sort;
