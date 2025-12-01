@@ -8,6 +8,58 @@ import { ErroCampoAusente, ErroCampoInvalido } from './erros.js';
 const router = express.Router();
 
 /**
+ * @swagger
+ * components:
+ *  schemas:
+ *    ItemPedido:
+ *      type: object
+ *      required:
+ *        - productId
+ *        - quantity
+ *        - price
+ *      properties:
+ *        productId:
+ *          type: integer
+ *          description: ID do produto.
+ *          example: 123
+ *        quantity:
+ *          type: integer
+ *          description: Quantidade do produto.
+ *          example: 2
+ *        price:
+ *          type: integer
+ *          description: Preço unitário do produto.
+ *          example: 50
+ *
+ *    Pedido:
+ *      type: object
+ *      required:
+ *        - orderId
+ *        - value
+ *        - creationDate
+ *        - items
+ *      properties:
+ *        orderId:
+ *          type: string
+ *          description: ID textual único do pedido.
+ *          example: "v10089016vdb-01"
+ *        value:
+ *          type: integer
+ *          description: Valor total do pedido.
+ *          example: 200
+ *        creationDate:
+ *          type: string
+ *          format: date-time
+ *          description: Data de criação no formato ISO 8601 (YYYY-MM-DDTHH:mm:ss.sssZ).
+ *          example: "2025-12-01T09:30:00.000Z"
+ *        items:
+ *          type: array
+ *          description: Lista de itens do pedido.
+ *          items:
+ *            $ref: '#/components/schemas/ItemPedido'
+ */
+
+/**
  * Retornar true se o ID fornecido for uma string dentro dos limites de tamanho
  * (15-20 caracteres).
  *
