@@ -68,6 +68,35 @@ describe('testes da API', () => {
         }
     });
 
+    test('se POST em /order sem passar os campos necessários retorna os erros apropriados', async () => {
+        // a ausência de qualquer um desses campos na requisição deve ocasionar um erro
+        // indicando qual campo obrigatório está ausente
+        const camposObrigatorios = [
+            'numeroPedido',
+            'dataCriacao',
+            'valorTotal',
+            'items',
+        ];
+
+        // para cada campo obrigatório, vamos tentar criar um pedido sem ele
+        for (const campo of camposObrigatorios) {
+            const pedidoSemEsteCampo = structuredClone(pedidoExemploAPI);
+            delete pedidoSemEsteCampo[campo];
+
+            const resposta = await request(app)
+                .post('/order')
+                .send(pedidoSemEsteCampo)
+                .expect(400);
+            const erro = resposta.body;
+            assert.equal(erro.erro, 'campo_faltando');
+            assert.equal(
+                erro.campo,
+                campo,
+                'o erro deve indicar esse campo como ausente',
+            );
+        }
+    });
+
     test('se GET em /order/list retorna todos os pedidos inseridos no formato do desafio', async () => {
         for (const pedido of pedidosExemploAPI) {
             await pool.query(
