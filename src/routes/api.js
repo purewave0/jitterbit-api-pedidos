@@ -411,7 +411,6 @@ const valoresOrdemPedidos = Object.values(db.OrdemPedidos);
  *                   example: "erroServidor"
  */
 router.get('/list', async (req, res) => {
-    // TODO: paginar de acordo com query strings
     const ordemQuery = req.query.sort;
     const ordem = valoresOrdemPedidos.includes(ordemQuery)
         ? ordemQuery
