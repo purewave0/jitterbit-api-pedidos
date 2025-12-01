@@ -264,6 +264,31 @@ const OrdemPedidos = {
 };
 
 /**
+ * Retorna o pedido e seus itens fornecidos (no formato retornado pelo banco de dados)
+ * como um pedido no formato do desafio, pronto para ser retornado pela API.
+ *
+ * @param {object} pedido - O pedido no formato retornado pelo banco de dados (nomes de
+ *     colunas todos minúsculos)
+ * @param {object} itens - Os itens no formato retornado pelo banco de dados (nomes de
+ *     colunas todos minúsculos)
+ * @returns {Pedido} O pedido mapeado.
+ */
+function mapearPedidoDB(pedido, itens) {
+    return {
+        orderId: pedido.orderid,
+        value: pedido.value,
+        creationDate: pedido.creationdate.toISOString(),
+        items: itens.map((item) => {
+            return {
+                productId: item.productid,
+                quantity: item.quantity,
+                price: item.price,
+            };
+        }),
+    };
+}
+
+/**
  * Retornar todos os pedidos de acordo com a ordem fornecida.
  *
  * @param {string} [ordem=OrdemPedidos.DATA_DESC] - A ordem para classificar os pedidos.
@@ -303,19 +328,7 @@ async function obterPedidos(ordem = OrdemPedidos.DATA_DESC) {
         );
         const itens = resultadoItens.rows;
 
-        // TODO: extrair mapeamento para uma função
-        todosPedidos.push({
-            orderId: pedido.orderid,
-            value: pedido.value,
-            creationDate: pedido.creationdate.toISOString(),
-            items: itens.map((item) => {
-                return {
-                    productId: item.productid,
-                    quantity: item.quantity,
-                    price: item.price,
-                };
-            }),
-        });
+        todosPedidos.push(mapearPedidoDB(pedido, itens));
     }
 
     return todosPedidos;
