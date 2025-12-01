@@ -221,6 +221,100 @@ function mapearAtualizacaoPedidoAPI(atualizacaoPedidoAPI) {
     };
 }
 
+/**
+ * @openapi
+ * /order:
+ *   post:
+ *     summary: Cria um novo pedido.
+ *     description: >
+ *       Cria um pedido com os dados recebidos (`numeroPedido`, `valorTotal`,
+ *       `dataCriacao` opcional e `items`).
+ *     tags:
+ *       - Pedidos
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - numeroPedido
+ *               - valorTotal
+ *               - items
+ *             properties:
+ *               numeroPedido:
+ *                 type: string
+ *                 description: ID textual do pedido.
+ *                 example: "v10089016vdb-01"
+ *               valorTotal:
+ *                 type: integer
+ *                 description: Valor total do pedido.
+ *                 example: 200
+ *               dataCriacao:
+ *                 type: string
+ *                 format: date-time
+ *                 description: >
+ *                   Data de criação em formato ISO. Se omitida, será a data atual.
+ *                 example: "2025-12-01T11:22:33.5040301+00:00"
+ *               items:
+ *                 type: array
+ *                 items:
+ *                   type: object
+ *                   required:
+ *                     - idItem
+ *                     - quantidadeItem
+ *                     - valorItem
+ *                   properties:
+ *                     idItem:
+ *                       type: string
+ *                       description: ID do item.
+ *                       example: "2434"
+ *                     quantidadeItem:
+ *                       type: integer
+ *                       description: Quantidade do item.
+ *                       example: 1
+ *                     valorItem:
+ *                       type: integer
+ *                       description: Valor do item.
+ *                       example: 1000
+ *     responses:
+ *       '201':
+ *         description: >
+ *           Pedido criado com sucesso.
+ *         headers:
+ *           Location:
+ *             description: URL do recurso criado.
+ *             schema:
+ *               type: string
+ *               example: "/order/v10089016vdb-01"
+ *       '400':
+ *         description: Pedido inválido (campo ausente, inválido ou ID repetido).
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 erro:
+ *                   type: string
+ *                   example: "campoAusente"
+ *                 campo:
+ *                   type: string
+ *                   nullable: true
+ *                   example: "valorTotal"
+ *                 id:
+ *                   type: string
+ *                   nullable: true
+ *       '500':
+ *         description: Erro interno do servidor.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 erro:
+ *                   type: string
+ *                   example: "erroServidor"
+ */
 router.post('/', async (req, res) => {
     if (!req.body) {
         return res.status(400).json({ erro: 'jsonAusente' });
