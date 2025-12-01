@@ -477,6 +477,103 @@ router.get('/:idPedido', async (req, res) => {
     return res.status(200).json(pedido);
 });
 
+/**
+ * @openapi
+ * /order/{idPedido}:
+ *   put:
+ *     summary: Atualiza um pedido.
+ *     description: >
+ *       Atualiza os campos editáveis de um pedido (`valorTotal`, `dataCriacao` e
+ *       `items`).
+ *     tags:
+ *       - Pedidos
+ *     parameters:
+ *       - in: path
+ *         name: idPedido
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID textual do pedido a ser atualizado.
+ *         example: "v10089016vdb-01"
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - valorTotal
+ *               - dataCriacao
+ *               - items
+ *             properties:
+ *               valorTotal:
+ *                 type: number
+ *                 description: Novo valor total do pedido.
+ *                 example: 512
+ *               dataCriacao:
+ *                 type: string
+ *                 format: date-time
+ *                 description: Nova data de criação.
+ *                 example: "2026-01-01T11:22:33.4444444+00:00"
+ *               items:
+ *                 type: array
+ *                 items:
+ *                   type: object
+ *                   required:
+ *                     - idItem
+ *                     - quantidadeItem
+ *                     - valorItem
+ *                   properties:
+ *                     idItem:
+ *                       type: string
+ *                       description: ID do item.
+ *                       example: "4321"
+ *                     quantidadeItem:
+ *                       type: integer
+ *                       description: Quantidade do item.
+ *                       example: 5
+ *                     valorItem:
+ *                       type: integer
+ *                       description: Valor do item.
+ *                       example: 200
+ *     responses:
+ *       '204':
+ *         description: Pedido atualizado com sucesso.
+ *       '400':
+ *         description: Atualização inválida (campo ausente ou inválido).
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 erro:
+ *                   type: string
+ *                   example: "campoAusente"
+ *                 campo:
+ *                   type: string
+ *                   nullable: true
+ *                   example: "dataCriacao"
+ *       '404':
+ *         description: Pedido não encontrado.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 erro:
+ *                   type: string
+ *                   example: "pedidoInexistente"
+ *       '500':
+ *         description: Erro interno do servidor.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 erro:
+ *                   type: string
+ *                   example: "erroServidor"
+ */
 router.put('/:idPedido', async (req, res) => {
     if (!req.body) {
         return res.status(400).json({ erro: 'jsonAusente' });
